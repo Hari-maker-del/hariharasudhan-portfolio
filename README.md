@@ -1,53 +1,39 @@
-# Hariharasudhan P — Portfolio
+# Hariharasudhan P | Portfolio
 
-Personal portfolio for **Hariharasudhan P**, a B.Tech Information Technology student and aspiring software developer focused on Java, Python, full-stack development, AI-powered applications, computer vision, and practical software products.
+A 3D portfolio built on one idea: a **kolam**, the pattern drawn at the doorstep of Tamil homes. A single unbroken line of light runs through space, each project is a small world inside one of its loops, and at the end the camera rises to show the whole drawing.
 
-## Live Portfolio
+Live: https://hariharasudhan-portfolio-eight.vercel.app
 
-https://hariharasudhan-portfolio-eight.vercel.app
+## Run it
 
-## Profiles
+```bash
+npm install
+npm run dev        # local development
+npm run build      # type check, build and prerender to dist/
+npm test           # unit tests
+npm run test:e2e   # browser tests (run build first)
+```
 
-- GitHub: https://github.com/Hari-maker-del
-- LinkedIn: https://www.linkedin.com/in/hariharasudhan-p-b788b5372/
-- Email: pvhari41@gmail.com
+## How it is put together
 
-## Selected Projects
+| Where | What |
+|---|---|
+| `src/content.ts` | **Every fact, link and colour. Edit this to update the site.** |
+| `src/App.tsx`, `src/styles.css` | The page: real HTML text above the 3D |
+| `src/Art.tsx` | The 2D drawings |
+| `src/kolam.ts` | The line's formula |
+| `src/three/Stage.tsx` | Camera, scroll, light and world loading |
+| `src/three/worlds/` | One file per world, loaded only when it is near |
+| `scripts/trace_name.py` | Traces the name from Anek Tamil and Anek Latin |
 
-- **VSB Noticeboard** — digital campus notice platform
-- **AI College Enquiry Chatbot** — conversational college information assistant
-- **Puthumai Ulavan** — AI farmer co-pilot concept
-- **Runbook Following Agent** — AI-assisted operational workflow automation
-- **Cattle & Buffalo Breed Analyzer** — image-based computer vision project
+Stack: Vite, React, TypeScript, Three.js, React Three Fiber, drei, GSAP ScrollTrigger.
 
-## Professional Positioning
+## 3D and 2D
 
-**Aspiring Software Developer | Full-Stack Development | Java & Python | AI-Powered Applications**
+The text is prerendered, so it shows before any JavaScript runs. The 3D loads afterwards. Visitors get the designed 2D version when they prefer reduced motion, have no WebGL or graphics chip, or when 3D still stutters at the lowest quality. Add `?view=2d` or `?view=3d` to the address to choose.
 
-## Core Stack
+## Adding a project screenshot
 
-**Languages:** C, C++, Java, Python, TypeScript
+Save `name-480.webp` (480x300) and `name-960.webp` (960x600) in `public/shots`, then add `shot: { src: 'name', alt: '...' }` to the project in `src/content.ts`.
 
-**Frontend:** HTML, CSS, React, Vite, Tailwind CSS
-
-**Backend / Data:** FastAPI, Supabase, MySQL, REST APIs
-
-**AI / ML:** Computer Vision, NLP, AI APIs, automation workflows
-
-**Tools:** Git, GitHub, VS Code
-
-## Education
-
-**B.Tech Information Technology** — V.S.B. Engineering College
-Expected graduation: May 2028
-
-## Experience
-
-- Accent Techno Soft — Full Stack Web Development internship
-- InitZ Technologies — Software / Web Development internship
-
-## Design
-
-The portfolio uses a professional black-and-purple visual system with responsive layouts, project-focused storytelling, direct GitHub/LinkedIn/email links, and a downloadable resume.
-
-NEXDO and other concepts that were not confirmed as portfolio projects are intentionally excluded.
+Fonts: Anek by EkType, SIL Open Font License (`public/fonts/OFL.txt`).
