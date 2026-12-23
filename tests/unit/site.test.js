@@ -1,0 +1,19 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { demo, idle, isRisky, steps } from '../../src/runbook.ts';
+
+const html = readFileSync('index.html', 'utf8');
+const run = choice => { let s = demo(idle, 'start'); for (let i = 0; i < 20 && s.status !== 'done'; i++) s = demo(s, s.status === 'waiting' ? choice : 'tick'); return s; };
+
+test('only rm old.log is held', () => expect(steps.filter(isRisky)).toEqual(['rm old.log']));
+test('the gate cannot be passed without a decision', () => {
+  let s = demo(idle, 'start'); for (let i = 0; i < 20; i++) s = demo(s, 'tick');
+  expect(s.status).toBe('waiting'); expect(steps[s.at]).toBe('rm old.log');
+});
+test.each([['approve', 'approved'], ['skip', 'skipped']])('%s finishes the run', (a, r) => { const s = run(a); expect(s.status).toBe('done'); expect(s.results[4]).toBe(r); expect(s.results).toHaveLength(7); });
+test('every local file the page names exists', () => {
+  const files = [...html.matchAll(/(?:src|href)="(\/[^"]+)"/g)].map(m => m[1]).filter(f => !f.startsWith('/src/')); expect(files.length).toBeGreaterThan(8);
+  for (const f of [...files, '/og.jpg', '/relief.webp']) expect(existsSync(`public${f}`), f).toBe(true);
+});
+test('every in-page link has a target', () => { for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) expect(html, id).toContain(`id="${id}"`); });
+test('images have a description and a size', () => { for (const [img] of html.matchAll(/<img[^>]+>/g)) { expect(img).toMatch(/alt="[^"]+"/); expect(img).toMatch(/width="\d+" height="\d+"/); } });

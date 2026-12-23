@@ -1,0 +1,48 @@
+import { expect, test } from '@playwright/test';
+import Axe from '@axe-core/playwright';
+
+test.beforeEach(({ page }) => { page.on('pageerror', e => { throw e; }); });
+const wide = page => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+
+test('still page: all content, accessible, nothing broken', async ({ page }) => {
+  const bad = []; page.on('response', r => r.status() >= 400 && bad.push(r.url()));
+  await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/');
+  await expect(page.locator('html')).not.toHaveClass(/on3d/); await expect(page.locator('canvas')).toHaveCount(0);
+  for (const n of ['Hariharasudhan P', 'Puthumai Ulavan', 'Runbook Following Agent', 'CampusOS', 'VSB Noticeboard', 'Cattle & Buffalo Breed Analyzer', 'About', 'Let’s talk']) await expect(page.getByRole('heading', { name: n, exact: true })).toBeVisible();
+  for (const i of await page.locator('img').all()) { await i.scrollIntoViewIfNeeded(); await expect.poll(() => i.evaluate(e => e.naturalWidth)).toBeGreaterThan(0); }
+  expect(await wide(page)).toBeLessThanOrEqual(0); expect(bad).toEqual([]);
+  expect((await new Axe({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
+});
+for (const [button, word] of [['Approve', 'approved'], ['Skip', 'skipped']]) test(`runbook waits, then ${button} works`, async ({ page }) => {
+  await page.goto('/?view=2d'); await page.locator('#demo').scrollIntoViewIfNeeded(); const demo = page.locator('#demo');
+  await expect(demo).toHaveAttribute('data-status', 'waiting', { timeout: 15000 }); await page.waitForTimeout(2000); await expect(demo).toHaveAttribute('data-status', 'waiting');
+  await demo.getByRole('button', { name: button }).click(); await expect(demo.getByRole('status')).toHaveText(`Finished. You ${word} rm old.log.`, { timeout: 10000 });
+});
+test('links and touch targets', async ({ page }) => {
+  await page.goto('/?view=2d');
+  for (const h of ['mailto:pvhari41@gmail.com', 'https://github.com/Hari-maker-del', 'https://www.linkedin.com/in/hariharasudhan-p-b788b5372/', 'https://puthumai-ulavan.vercel.app']) await expect(page.locator(`a[href="${h}"]`).first()).toBeVisible();
+  const cv = await page.request.get('/assets/Hariharasudhan_P_Resume.pdf'); expect(cv.status()).toBe(200); expect((await cv.body()).subarray(0, 4).toString()).toBe('%PDF');
+  await page.locator('summary').click();
+  const small = await page.locator('a:not(.skip),button,summary').evaluateAll(a => a.filter(e => e.checkVisibility() && e.getBoundingClientRect().height < 43.5).map(e => e.outerHTML)); expect(small).toEqual([]);
+  await page.keyboard.press('Escape'); await expect(page.locator('details')).not.toHaveAttribute('open');
+});
+test('falls back when the graphics context is lost', async ({ page }) => {
+  await page.goto('/?view=3d'); await expect(page.locator('canvas')).toHaveCount(1, { timeout: 20000 });
+  await page.locator('canvas').evaluate(c => c.getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+  await expect(page.locator('html')).not.toHaveClass(/on3d/); await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); await expect(page.locator('.shot').first()).toBeVisible();
+});
+test('no graphics chip: still page', async ({ page }) => { await page.goto('/'); await expect(page.locator('html')).not.toHaveClass(/on3d/); await expect(page.locator('#runbook .shot')).toBeVisible(); });
+test('3D: menu opens each room and the runbook starts', async ({ page }) => {
+  await page.goto('/?view=3d'); await expect(page.locator('canvas')).toHaveCount(1, { timeout: 20000 });
+  await page.locator('summary').click(); await page.locator('header').getByRole('link', { name: 'Runbook Following Agent' }).click();
+  await expect(page.locator('#runbook h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#demo')).not.toHaveAttribute('data-status', 'idle', { timeout: 25000 });
+  await page.locator('header').getByRole('link', { name: 'Contact' }).click(); await expect(page.locator('#contact h2')).toBeInViewport({ timeout: 15000 }); expect(await wide(page)).toBeLessThanOrEqual(0);
+});
+test('3D: a link straight to a room lands there', async ({ page }) => { await page.goto('/?view=3d#campusos'); await expect(page.locator('#campusos h2')).toBeInViewport({ timeout: 20000 }); });
+test('still page: every menu link lands on its section', async ({ page }) => {
+  await page.goto('/?view=2d');
+  for (const id of ['puthumai', 'runbook', 'campusos', 'noticeboard', 'breed', 'about', 'contact']) {
+    if (!['about', 'contact'].includes(id)) await page.locator('summary').click();
+    await page.locator(`header a[href="#${id}"]`).click(); await expect(page.locator(`#${id} h2`)).toBeInViewport({ timeout: 8000 }); await expect(page.locator(`#${id} h2`)).toBeFocused();
+  }
+});

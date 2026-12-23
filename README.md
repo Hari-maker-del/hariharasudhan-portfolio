@@ -1,39 +1,27 @@
 # Hariharasudhan P | Portfolio
 
-A 3D portfolio built on one idea: a **kolam**, the pattern drawn at the doorstep of Tamil homes. A single unbroken line of light runs through space, each project is a small world inside one of its loops, and at the end the camera rises to show the whole drawing.
+A walk through a dark data centre. My name and portrait form on a wall of 120 turning metal blades, the wall parts, and projects open up along the corridor. In the control room a steel gate locks at a risky command until the visitor approves or skips it.
 
 Live: https://hariharasudhan-portfolio-eight.vercel.app
-
-## Run it
 
 ```bash
 npm install
 npm run dev        # local development
-npm run build      # type check, build and prerender to dist/
+npm run build      # build to dist/
 npm test           # unit tests
 npm run test:e2e   # browser tests (run build first)
 ```
 
-## How it is put together
-
 | Where | What |
 |---|---|
-| `src/content.ts` | **Every fact, link and colour. Edit this to update the site.** |
-| `src/App.tsx`, `src/styles.css` | The page: real HTML text above the 3D |
-| `src/Art.tsx` | The 2D drawings |
-| `src/kolam.ts` | The line's formula |
-| `src/three/Stage.tsx` | Camera, scroll, light and world loading |
-| `src/three/worlds/` | One file per world, loaded only when it is near |
-| `scripts/trace_name.py` | Traces the name from Anek Tamil and Anek Latin |
+| `index.html` | **All text, facts and links. Edit this to update the site.** |
+| `src/main.js` | Chooses 3D or the still page, and the menu |
+| `src/scene.js` | Blade wall, corridor, camera and scrolling |
+| `src/room.js` | The control room |
+| `src/demo.js`, `src/runbook.ts` | The Approve / Skip demo. No command is ever run |
 
-Stack: Vite, React, TypeScript, Three.js, React Three Fiber, drei, GSAP ScrollTrigger.
+Stack: Vite, JavaScript, Three.js.
 
-## 3D and 2D
+Visitors get the still page, with the same content, when they prefer reduced motion, have no graphics chip, or when 3D still stutters at its lowest quality. Add `?view=2d` or `?view=3d` to choose.
 
-The text is prerendered, so it shows before any JavaScript runs. The 3D loads afterwards. Visitors get the designed 2D version when they prefer reduced motion, have no WebGL or graphics chip, or when 3D still stutters at the lowest quality. Add `?view=2d` or `?view=3d` to the address to choose.
-
-## Adding a project screenshot
-
-Save `name-480.webp` (480x300) and `name-960.webp` (960x600) in `public/shots`, then add `shot: { src: 'name', alt: '...' }` to the project in `src/content.ts`.
-
-Fonts: Anek by EkType, SIL Open Font License (`public/fonts/OFL.txt`).
+Fonts: Hanken Grotesk and Anek Tamil, both under the SIL Open Font License (see `public/fonts`).
