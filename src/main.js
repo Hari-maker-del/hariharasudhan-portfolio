@@ -32,7 +32,7 @@ const menu = document.querySelector('header details');
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]'); if (!menu.contains(e.target) || a) menu.open = false;
   if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
-  e.preventDefault(); const id = a.getAttribute('href').slice(1); history.pushState(null, '', `#${id}`); scrollTo({ top: id === 'top' ? 0 : place(id) });
+  e.preventDefault(); const id = a.getAttribute('href').slice(1); history.pushState(null, '', `#${id}`); scrollTo({ top: id === 'top' ? 0 : place(id), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   const h = document.getElementById(id).querySelector('h1,h2'); h.tabIndex = -1; h.focus({ preventScroll: true });
 });
 addEventListener('popstate', () => (location.hash ? toHash('instant') : scrollTo(0, 0)));
