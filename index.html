@@ -3,28 +3,98 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#0a0b0d">
   <title>Hariharasudhan P | Aspiring Software Developer</title>
   <meta name="description" content="Hariharasudhan P is an aspiring software developer and B.Tech IT student building full-stack and AI-powered applications in Java, Python and TypeScript.">
   <meta property="og:title" content="Hariharasudhan P | Aspiring Software Developer">
-  <meta property="og:description" content="Five projects along one unbroken line.">
+  <meta property="og:description" content="Walk through a data centre where every project opens up.">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hariharasudhan-portfolio-eight.vercel.app/">
+  <meta property="og:image" content="https://hariharasudhan-portfolio-eight.vercel.app/og.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://hariharasudhan-portfolio-eight.vercel.app/">
   <link rel="icon" href="/mark.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <script>
-    // Decide 3D or 2D before first paint, so the layout never jumps
+    // Choose 3D or the still page before first paint, so the layout never jumps
     (function () {
-      try {
-        var d = document.documentElement, q = new URLSearchParams(location.search).get('view') || localStorage.getItem('view');
-        if (q === '2d' || (q !== '3d' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-        if (!window.WebGL2RenderingContext) return;
-        d.classList.add('can3d');
-      } catch (e) {}
+      var q = new URLSearchParams(location.search).get('view');
+      if (q === '2d' || (q !== '3d' && matchMedia('(prefers-reduced-motion: reduce)').matches) || !window.WebGL2RenderingContext) return;
+      document.documentElement.classList.add('on3d');
     })();
   </script>
 </head>
 <body>
-  <div id="root"></div>
-  <script type="module" src="/src/main.tsx"></script>
+<a class="skip" href="#puthumai">Skip to projects</a>
+<div id="stage" aria-hidden="true"></div>
+<header>
+  <a class="name" href="#top">Hariharasudhan&nbsp;P</a>
+  <nav aria-label="Main">
+    <details><summary>Work</summary><div>
+      <a href="#puthumai">Puthumai Ulavan</a><a href="#runbook">Runbook Following Agent</a><a href="#campusos">CampusOS</a><a href="#noticeboard">VSB Noticeboard</a><a href="#breed">Cattle &amp; Buffalo Breed Analyzer</a>
+    </div></details>
+    <a href="#about">About</a><a href="#contact">Contact</a><a class="cv" href="/assets/Hariharasudhan_P_Resume.pdf">Resume</a>
+  </nav>
+</header>
+<main>
+<div id="walk">
+  <section id="top"><div class="copy">
+    <h1>Hariharasudhan&nbsp;P</h1>
+    <p class="lead">Aspiring software developer building full-stack and AI-powered applications.</p>
+    <p class="act"><a class="btn" href="#puthumai">View work</a><a class="link" href="/assets/Hariharasudhan_P_Resume.pdf">Resume</a><button id="say" type="button" lang="en">English</button></p>
+  </div><img class="still face" src="/portrait.webp" width="1300" height="1043" alt="Portrait of Hariharasudhan"></section>
+  <section id="puthumai"><div class="copy">
+    <h2>Puthumai Ulavan</h2>
+    <p class="lead">One workspace where farmers plan crops, track expenses and check local weather, in Tamil and English.</p>
+    <p class="act"><a class="btn" href="https://puthumai-ulavan.vercel.app">Open live site</a><a class="link" href="https://github.com/Hari-maker-del/puthumai_ulavan">View code</a></p>
+  </div><img class="still shot" src="/shots/puthumai.jpg" width="1600" height="1000" loading="lazy" alt="Puthumai Ulavan home page with the headline Every season starts with a better plan"></section>
+  <section id="inside"><div class="copy">
+    <h2>How it is built</h2>
+    <ol>
+      <li><h3>Interface</h3><p>The page a farmer sees, in Tamil and English.</p></li>
+      <li><h3>Application</h3><p>React and Vite.<span class="only3d"> The outlines are the real structure of this page.</span></p></li>
+      <li><h3>Data</h3><p>Supabase, with 24 tables for farms, crops, expenses, alerts and more.</p></li>
+    </ol>
+  </div></section>
+  <section id="runbook"><div class="copy">
+    <h2>Runbook Following Agent</h2>
+    <p class="lead">Reads a Markdown runbook, runs the safe commands and stops to ask before the risky ones. Built with Python, FastAPI and React.</p>
+    <div id="demo"><ol aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol><p role="status">Seven commands, one of them risky.</p><div class="act"></div></div>
+    <p class="note">A demo. No command really runs. <a href="https://github.com/Hari-maker-del/runbook-following-agent">View code</a></p>
+  </div><img class="still shot" src="/shots/runbook.jpg" width="1600" height="1000" loading="lazy" alt="Runbook Following Agent paused at rm old.log, asking the user to continue or skip"></section>
+</div>
+<div id="more">
+  <section id="campusos" class="row"><div>
+    <h2>CampusOS</h2>
+    <p class="lead">An AI college enquiry assistant where students find services, send requests and track them.</p>
+    <p class="stack">React, TypeScript, Tailwind, Supabase</p>
+    <p class="act"><a class="btn" href="https://github.com/Hari-maker-del/AI-chatbox-college-enquiry">View code</a></p>
+  </div><figure><img src="/shots/campusos-960.webp" srcset="/shots/campusos-480.webp 480w, /shots/campusos-960.webp 960w" sizes="(max-width: 859px) 92vw, 52vw" width="960" height="600" loading="lazy" alt="CampusOS home page with the headline Your digital campus"></figure></section>
+  <section id="noticeboard" class="row flip"><div>
+    <h2>VSB Noticeboard</h2>
+    <p class="lead">A college department portal that puts notices, timetables, assignments and exams in one place.</p>
+    <p class="stack">Node.js, Express, PostgreSQL, SQLite, Tailwind</p>
+    <p class="act"><a class="btn" href="https://github.com/Hari-maker-del/vsb-noticeboard">View code</a></p>
+  </div><figure><img src="/shots/noticeboard-960.webp" srcset="/shots/noticeboard-480.webp 480w, /shots/noticeboard-960.webp 960w" sizes="(max-width: 859px) 92vw, 52vw" width="960" height="600" loading="lazy" alt="VSB Noticeboard home page with the headline Everything important, nothing missed"></figure></section>
+  <section id="breed" class="brief"><h2>Cattle &amp; Buffalo Breed Analyzer</h2><div><p class="lead">A computer vision project that identifies cattle and buffalo types from a photo.</p><p class="stack">Python, OpenCV, machine learning</p></div></section>
+  <section id="about">
+    <h2>About</h2>
+    <p class="big">I like taking an idea from a rough problem statement to a working interface, backend and deployed product. I learn fastest by building things people can use.</p>
+    <div class="facts">
+      <div><h3>Skills</h3><dl><dt>Languages</dt><dd>Java, Python, C, C++, TypeScript</dd><dt>Frontend</dt><dd>React, Vite, Tailwind CSS, HTML, CSS</dd><dt>Backend and data</dt><dd>FastAPI, Supabase, MySQL, REST APIs</dd><dt>AI</dt><dd>Computer vision, NLP, AI APIs</dd><dt>Tools</dt><dd>Git, GitHub, VS Code</dd></dl></div>
+      <div><h3>Internships</h3><dl><dt>Full Stack Web Development</dt><dd>Accent Techno Soft, 1 month</dd><dt>Software / Web Development</dt><dd>InitZ Technologies, 1 month</dd></dl></div>
+      <div><h3>Education</h3><dl><dt>B.Tech Information Technology</dt><dd>V.S.B. Engineering College. Expected graduation May 2028.</dd></dl><h3>I speak</h3><p>Tamil, English, Telugu, Malayalam</p></div>
+    </div>
+  </section>
+  <section id="contact">
+    <h2>Let’s talk</h2>
+    <p class="lead">I’m open to internships, collaborations and conversations about software and AI projects.</p>
+    <p><a class="mail" href="mailto:pvhari41@gmail.com">pvhari41@gmail.com</a></p>
+    <p class="act"><a class="btn" href="https://www.linkedin.com/in/hariharasudhan-p-b788b5372/">LinkedIn</a><a class="link" href="https://github.com/Hari-maker-del">GitHub</a><a class="link" href="/assets/Hariharasudhan_P_Resume.pdf">Resume</a></p>
+    <p class="end"><span lang="ta">ஹரிஹரசுதன்</span></p>
+  </section>
+</div>
+</main>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
