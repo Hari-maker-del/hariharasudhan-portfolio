@@ -38,7 +38,7 @@ test('3D: menu opens each room and the runbook starts', async ({ page }) => {
   await expect(page.locator('#runbook h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#demo')).not.toHaveAttribute('data-status', 'idle', { timeout: 25000 });
   await page.locator('header').getByRole('link', { name: 'Contact' }).click(); await expect(page.locator('#contact h2')).toBeInViewport({ timeout: 15000 }); expect(await wide(page)).toBeLessThanOrEqual(0);
 });
-test('3D: a link straight to a room lands there', async ({ page }) => { await page.goto('/?view=3d#campusos'); await expect(page.locator('#campusos h2')).toBeInViewport({ timeout: 20000 }); });
+test('3D: a link straight to a room lands there', async ({ page }) => { await page.goto('/?view=3d#campusos'); await expect(page.locator('#campusos h2')).toBeInViewport({ timeout: 20000 }); await page.waitForTimeout(1500); expect(Math.abs(await page.locator('#campusos').evaluate(e => e.getBoundingClientRect().top))).toBeLessThan(4); });
 test('still page: every menu link lands on its section', async ({ page }) => {
   await page.goto('/?view=2d');
   for (const id of ['puthumai', 'runbook', 'campusos', 'noticeboard', 'breed', 'about', 'contact']) {
