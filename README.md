@@ -17,6 +17,7 @@ npm run test:e2e   # browser tests (run build first)
 | `index.html` | **All text, facts and links. Edit this to update the site.** |
 | `src/main.js` | Chooses 3D or the still page, and the menu |
 | `src/scene.js` | Blade wall, corridor, camera and scrolling |
+| `src/farm.js` | The farm room: a sample farm, for illustration |
 | `src/room.js` | The control room |
 | `src/demo.js`, `src/runbook.ts` | The Approve / Skip demo. No command is ever run |
 

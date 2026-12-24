@@ -3,7 +3,7 @@ import { steps } from './runbook.ts';
 import * as demo from './demo.js';
 
 // The control room: every command passes a steel gate, and a risky one is held until you decide.
-export const DOOR = -33.7, GATE = -44;
+export const DOOR = -45.2, GATE = -55.5;
 const GW = 2.5, GH = 2.35, AMBER = new T.Color('#ff9d3c'), COOL = new T.Color('#cfe0ff'), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 

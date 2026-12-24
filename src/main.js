@@ -35,5 +35,13 @@ document.addEventListener('click', e => {
   e.preventDefault(); const id = a.getAttribute('href').slice(1); history.pushState(null, '', `#${id}`); scrollTo({ top: id === 'top' ? 0 : place(id), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   const h = document.getElementById(id).querySelector('h1,h2'); h.tabIndex = -1; h.focus({ preventScroll: true });
 });
+// farm views: in 3D they are stops along the scroll, on the still page they change the picture
+const plots = [...document.querySelectorAll('#farm li')], shot = document.querySelector('#farm .shot');
+document.getElementById('farm').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const n = +b.dataset.step;
+  if (root.classList.contains('on3d')) return scrollTo({ top: place('farm') + innerHeight * 0.75 * n + innerHeight * 0.25, behavior: 'smooth' });
+  plots.forEach((p, i) => p.classList.toggle('on', i === n)); shot.src = `/shots/farm-${n}.webp`;
+});
+plots[0].classList.add('on');
 addEventListener('popstate', () => (location.hash ? toHash('instant') : scrollTo(0, 0)));
 addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.firstElementChild.focus(); } });
