@@ -8,7 +8,7 @@ test('still page: all content, accessible, nothing broken', async ({ page }) => 
   const bad = []; page.on('response', r => r.status() >= 400 && bad.push(r.url()));
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/');
   await expect(page.locator('html')).not.toHaveClass(/on3d/); await expect(page.locator('canvas')).toHaveCount(0);
-  for (const n of ['Hariharasudhan P', 'Puthumai Ulavan', 'Runbook Following Agent', 'CampusOS', 'VSB Noticeboard', 'Cattle & Buffalo Breed Analyzer', 'About', 'Let’s talk']) await expect(page.getByRole('heading', { name: n, exact: true })).toBeVisible();
+  for (const n of ['Hariharasudhan P', 'Puthumai Ulavan', 'A farm on one table', 'Runbook Following Agent', 'CampusOS', 'VSB Noticeboard', 'Cattle & Buffalo Breed Analyzer', 'About', 'Let’s talk']) await expect(page.getByRole('heading', { name: n, exact: true })).toBeVisible();
   for (const i of await page.locator('img').all()) { await i.scrollIntoViewIfNeeded(); await expect.poll(() => i.evaluate(e => e.naturalWidth)).toBeGreaterThan(0); }
   expect(await wide(page)).toBeLessThanOrEqual(0); expect(bad).toEqual([]);
   expect((await new Axe({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
@@ -45,4 +45,15 @@ test('still page: every menu link lands on its section', async ({ page }) => {
     if (!['about', 'contact'].includes(id)) await page.locator('summary').click();
     await page.locator(`header a[href="#${id}"]`).click(); await expect(page.locator(`#${id} h2`)).toBeInViewport({ timeout: 8000 }); await expect(page.locator(`#${id} h2`)).toBeFocused();
   }
+});
+test('still page: farm buttons change the picture', async ({ page }) => {
+  await page.goto('/?view=2d');
+  for (const [n, name] of [[1, 'Expenses'], [2, 'Weather'], [0, 'Crops']]) {
+    await page.locator('#farm').getByRole('button', { name }).click(); const i = page.locator('#farm .shot');
+    await expect(i).toHaveAttribute('src', `/shots/farm-${n}.webp`); await expect.poll(() => i.evaluate(e => e.complete && e.naturalWidth)).toBe(1040);
+  }
+});
+test('3D: farm buttons move through the views', async ({ page }) => {
+  await page.goto('/?view=3d#farm'); await expect(page.locator('#farm h2')).toBeInViewport({ timeout: 20000 });
+  await page.locator('#farm').getByRole('button', { name: 'Weather' }).click(); await expect(page.locator('#farm li').nth(2)).toHaveClass('on', { timeout: 20000 });
 });
