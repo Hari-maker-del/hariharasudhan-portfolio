@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { ask, done, next, questions, services, words } from '../../src/requests.js';
+import { kinds, notices, show, words as told } from '../../src/notices.js';
 import { demo, idle, isRisky, steps } from '../../src/runbook.ts';
 
 const html = readFileSync('index.html', 'utf8');
@@ -22,3 +23,5 @@ test.each(questions.map((q, i) => [q.text, i]))('request "%s" passes every stage
   let s = ask(i), seen = []; while (!done(s)) { s = next(s); seen.push(words(s)); } expect(seen).toHaveLength(questions[i].stages.length + 1); expect(next(s)).toEqual(s); expect(services[questions[i].service]).toBeTruthy();
 });
 test('the page lists the same questions as the help desk', () => { for (const q of questions) expect(html).toContain(`>${q.text}</button>`); });
+test.each(kinds)('the %s filter shows only its own notices', k => { const l = show(k); expect(l.length).toBeGreaterThan(0); expect(l.every(n => n.kind === k)).toBe(true); for (const n of l) expect(told(k)).toContain(n.title); });
+test('the page lists every kind, and every notice has one', () => { for (const k of ['', ...kinds]) expect(html).toContain(`data-kind="${k}"`); expect(notices.every(n => kinds.includes(n.kind))).toBe(true); expect(html).toContain(told('')); });
