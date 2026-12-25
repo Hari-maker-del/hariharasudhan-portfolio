@@ -280,6 +280,3 @@ function frame(t) {
 addEventListener('scroll', read, { passive: true }); addEventListener('resize', size);
 if (!weak && !calm) addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; tx0 = tx; tilt = 1; ty = 1 - e.clientY / innerHeight * 2; });
 size(); now = [...goal]; requestAnimationFrame(frame);
-
-/** Where to scroll so that a room is fully in view. */
-export const place = id => { return document.getElementById(id).getBoundingClientRect().top + scrollY + innerHeight * ({ puthumai: 0.2, inside: 0.5, farm: 1.3, runbook: 1.85 }[id] ?? 0); };

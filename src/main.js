@@ -3,7 +3,10 @@ import * as demo from './demo.js';
 
 const root = document.documentElement, view = new URLSearchParams(location.search).get('view');
 const topOf = id => document.getElementById(id).getBoundingClientRect().top + scrollY;
-let place = topOf;
+// in 3D, how many screens into a section its room is fully in view
+const deep = { puthumai: 0.2, inside: 0.5, farm: 1.3, runbook: 1.85 };
+const place = id => topOf(id) + (root.classList.contains('on3d') ? innerHeight * (deep[id] ?? 0) : 0);
+let moved = false; for (const e of ['wheel', 'touchmove', 'click', 'keydown']) addEventListener(e, () => { moved = true; }, { passive: true, capture: true });
 
 /** False when WebGL is missing, or would be drawn by the processor instead of a graphics chip. */
 function hasGpu() {
@@ -16,7 +19,7 @@ const sections = [...document.querySelectorAll('section[id]')];
 function flat() { // same content, same place, no 3D
   if (!root.classList.contains('on3d')) return;
   const here = sections.findLast(s => s.getBoundingClientRect().top <= innerHeight / 2)?.id ?? 'top';
-  root.classList.remove('on3d'); place = topOf;
+  root.classList.remove('on3d');
   document.querySelectorAll('.copy').forEach(c => c.removeAttribute('style')); if (here !== 'top') scrollTo({ top: place(here), behavior: 'instant' }); autoStart();
 }
 function autoStart() {
@@ -26,7 +29,7 @@ addEventListener('flat', flat);
 const toHash = behavior => { const id = location.hash.slice(1); if (id && document.getElementById(id)) scrollTo({ top: place(id), behavior }); };
 if (!root.classList.contains('on3d')) autoStart();
 else if (!hasGpu()) flat();
-else import('./scene.js').then(m => { place = m.place; toHash('instant'); }).catch(e => { console.warn('3D could not start, showing the still page.', e); flat(); });
+else import('./scene.js').then(() => { if (!moved) toHash('instant'); }).catch(e => { console.warn('3D could not start, showing the still page.', e); flat(); });
 
 const menu = document.querySelector('header details');
 document.addEventListener('click', e => {
