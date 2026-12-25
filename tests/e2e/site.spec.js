@@ -33,12 +33,13 @@ test('falls back when the graphics context is lost', async ({ page }) => {
 });
 test('no graphics chip: still page', async ({ page }) => { await page.goto('/'); await expect(page.locator('html')).not.toHaveClass(/on3d/); await expect(page.locator('#runbook .shot')).toBeVisible(); });
 test('3D: menu opens each room and the runbook starts', async ({ page }) => {
+  test.setTimeout(100_000); // drawn without a graphics chip, at about one frame a second
   await page.goto('/?view=3d'); await expect(page.locator('canvas')).toHaveCount(1, { timeout: 20000 });
   await page.locator('summary').click(); await page.locator('header').getByRole('link', { name: 'Runbook Following Agent' }).click();
-  await expect(page.locator('#runbook h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#demo')).not.toHaveAttribute('data-status', 'idle', { timeout: 25000 });
+  await expect(page.locator('#runbook h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#demo')).not.toHaveAttribute('data-status', 'idle', { timeout: 60000 });
   await page.locator('header').getByRole('link', { name: 'Contact' }).click(); await expect(page.locator('#contact h2')).toBeInViewport({ timeout: 15000 }); expect(await wide(page)).toBeLessThanOrEqual(0);
 });
-test('3D: a link straight to a room lands there', async ({ page }) => { await page.goto('/?view=3d#campusos'); await expect(page.locator('#campusos h2')).toBeInViewport({ timeout: 20000 }); await page.waitForTimeout(1500); expect(Math.abs(await page.locator('#campusos').evaluate(e => e.getBoundingClientRect().top))).toBeLessThan(4); });
+test('3D: a link straight to a room lands there', async ({ page }) => { await page.goto('/?view=3d#noticeboard'); await expect(page.locator('#noticeboard h2')).toBeInViewport({ timeout: 20000 }); await page.waitForTimeout(1500); expect(Math.abs(await page.locator('#noticeboard').evaluate(e => e.getBoundingClientRect().top))).toBeLessThan(4); });
 test('still page: every menu link lands on its section', async ({ page }) => {
   await page.goto('/?view=2d');
   for (const id of ['puthumai', 'runbook', 'campusos', 'noticeboard', 'breed', 'about', 'contact']) {
@@ -61,4 +62,17 @@ test('3D: a tap before the 3D has loaded still lands', async ({ page }) => {
   await page.route(/scene-.*\.js/, async r => { await new Promise(f => setTimeout(f, 4000)); await r.continue(); });
   await page.goto('/?view=3d#farm'); await page.locator('#farm').getByRole('button', { name: 'Weather' }).dispatchEvent('click');
   await expect(page.locator('canvas')).toHaveCount(1, { timeout: 20000 }); await expect(page.locator('#farm li').nth(2)).toHaveClass('on', { timeout: 15000 });
+});
+test('help desk: each question reaches its service and completes', async ({ page }) => {
+  await page.goto('/?view=2d'); const d = page.locator('#desk');
+  for (const [q, end] of [['IT department appointment venum', 'Book Appointment: completed.'], ['எனக்கு உதவி வேண்டும்', 'Support Ticket: resolved.']]) {
+    await d.getByRole('button', { name: q }).click(); await expect(d.getByRole('button', { name: q })).toHaveAttribute('aria-pressed', 'true'); await expect(d.getByRole('status')).toHaveText(end, { timeout: 15000 });
+  }
+});
+test('3D: the help desk opens from the menu, and walking on skips the risky command', async ({ page }) => {
+  test.setTimeout(100_000);
+  await page.goto('/?view=3d#runbook'); await expect(page.locator('#demo')).toHaveAttribute('data-status', 'waiting', { timeout: 40000 });
+  await page.locator('summary').click(); await page.locator('header').getByRole('link', { name: 'CampusOS' }).click();
+  await expect(page.locator('#campusos h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#desk [aria-pressed=true]')).toHaveCount(1, { timeout: 30000 });
+  await expect(page.locator('#demo > p')).toContainText('skipped', { timeout: 20000 });
 });

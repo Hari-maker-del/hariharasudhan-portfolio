@@ -1,10 +1,11 @@
 import './style.css';
 import * as demo from './demo.js';
+import * as desk from './desk.js';
 
 const root = document.documentElement, view = new URLSearchParams(location.search).get('view');
 const topOf = id => document.getElementById(id).getBoundingClientRect().top + scrollY;
 // in 3D, how many screens into a section its room is fully in view
-const deep = { puthumai: 0.2, inside: 0.5, farm: 1.3, runbook: 1.85 };
+const deep = { puthumai: 0.2, inside: 0.5, farm: 1.3, runbook: 1.85, campusos: 1.85 };
 const place = id => topOf(id) + (root.classList.contains('on3d') ? innerHeight * (deep[id] ?? 0) : 0);
 let moved = false; for (const e of ['wheel', 'touchmove', 'click', 'keydown']) addEventListener(e, () => { moved = true; }, { passive: true, capture: true });
 
@@ -24,6 +25,7 @@ function flat() { // same content, same place, no 3D
 }
 function autoStart() {
   const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); if (demo.state.status === 'idle') demo.send('start'); } }, { threshold: 0.9 }); io.observe(document.getElementById('demo'));
+  const io2 = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io2.disconnect(); if (desk.state.q < 0) desk.pick(0); } }, { threshold: 0.9 }); io2.observe(document.getElementById('desk'));
 }
 addEventListener('flat', flat);
 const toHash = behavior => { const id = location.hash.slice(1); if (id && document.getElementById(id)) scrollTo({ top: place(id), behavior }); };
