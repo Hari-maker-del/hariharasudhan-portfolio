@@ -6,7 +6,7 @@ import './board.js';
 const root = document.documentElement, view = new URLSearchParams(location.search).get('view');
 const topOf = id => document.getElementById(id).getBoundingClientRect().top + scrollY;
 // in 3D, how many screens into a section its room is fully in view
-const deep = { puthumai: 0.2, inside: 0.5, farm: 1.3, runbook: 1.85, campusos: 1.85, noticeboard: 1.45 };
+const deep = { puthumai: 0.2, inside: 0.5, farm: 1.3, runbook: 1.85, campusos: 1.85, noticeboard: 1.45, contact: 1.35 };
 const place = id => topOf(id) + (root.classList.contains('on3d') ? innerHeight * (deep[id] ?? 0) : 0);
 let moved = false; for (const e of ['wheel', 'touchmove', 'click', 'keydown']) addEventListener(e, () => { moved = true; }, { passive: true, capture: true });
 
