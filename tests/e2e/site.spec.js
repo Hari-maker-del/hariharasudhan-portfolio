@@ -57,3 +57,8 @@ test('3D: farm buttons move through the views', async ({ page }) => {
   await page.goto('/?view=3d#farm'); await expect(page.locator('#farm h2')).toBeInViewport({ timeout: 20000 });
   await page.locator('#farm').getByRole('button', { name: 'Weather' }).click(); await expect(page.locator('#farm li').nth(2)).toHaveClass('on', { timeout: 20000 });
 });
+test('3D: a tap before the 3D has loaded still lands', async ({ page }) => {
+  await page.route(/scene-.*\.js/, async r => { await new Promise(f => setTimeout(f, 4000)); await r.continue(); });
+  await page.goto('/?view=3d#farm'); await page.locator('#farm').getByRole('button', { name: 'Weather' }).dispatchEvent('click');
+  await expect(page.locator('canvas')).toHaveCount(1, { timeout: 20000 }); await expect(page.locator('#farm li').nth(2)).toHaveClass('on', { timeout: 15000 });
+});
