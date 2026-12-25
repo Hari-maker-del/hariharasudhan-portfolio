@@ -19,6 +19,7 @@ npm run test:e2e   # browser tests (run build first)
 | `src/scene.js` | Blade wall, corridor, camera and scrolling |
 | `src/farm.js` | The farm room: a sample farm, for illustration |
 | `src/room.js` | The control room |
+| `src/campus.js`, `src/requests.js` | The CampusOS help desk and its sample questions |
 | `src/demo.js`, `src/runbook.ts` | The Approve / Skip demo. No command is ever run |
 
 Stack: Vite, JavaScript, Three.js.

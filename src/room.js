@@ -20,7 +20,7 @@ export function controlRoom({ scene, many, cube, steel, dark, setup, F, calm, sl
   many(cube, heavy, [[-GW / 2 - 0.16, GH / 2 + 0.1, GATE, 0.32, GH + 0.2, 0.5], [GW / 2 + 0.16, GH / 2 + 0.1, GATE, 0.32, GH + 0.2, 0.5], [0, GH + 0.16, GATE, GW + 0.64, 0.3, 0.5], [0, 0.05, GATE, GW + 0.64, 0.1, 0.55]]);
   many(cube, wall, [[-GW / 2 - 0.05, GH / 2, GATE - 3, 0.1, GH, 5.5], [GW / 2 + 0.05, GH / 2, GATE - 3, 0.1, GH, 5.5], [0, GH + 0.05, GATE - 3, GW, 0.1, 5.5]]);
   const inside = new T.MeshBasicMaterial({ color: '#dfe8ff' }), ribs = []; for (let i = 0; i < 5; i++) { const z = GATE - 0.9 - i * 1.05; ribs.push([-GW / 2 + 0.03, GH / 2, z, 0.03, GH - 0.1, 0.04], [GW / 2 - 0.03, GH / 2, z, 0.03, GH - 0.1, 0.04], [0, GH - 0.03, z, GW - 0.1, 0.03, 0.04]); } many(cube, inside, ribs);
-  const far = new T.Mesh(new T.PlaneGeometry(GW, GH), new T.MeshBasicMaterial({ color: '#0c0f16' })); far.position.set(0, GH / 2, GATE - 5.7); scene.add(far);
+
   // status light set into the frame
   const signal = new T.MeshBasicMaterial({ color: COOL.clone() }); many(cube, signal, [[-GW / 2 - 0.16, GH / 2, GATE + 0.255, 0.035, GH - 0.2, 0.01], [GW / 2 + 0.16, GH / 2, GATE + 0.255, 0.035, GH - 0.2, 0.01], [0, GH + 0.16, GATE + 0.255, GW - 0.1, 0.035, 0.01]]);
   // two steel leaves with ribs, and six bolts that shoot across the seam
@@ -51,9 +51,10 @@ export function controlRoom({ scene, many, cube, steel, dark, setup, F, calm, sl
   let gate = 0.15, armed = false;
   return {
     get state() { return s; },
-    update(t, near, enter, narrow) {
-      const dt = Math.min(0.05, t - last || 0.016); last = t; if (near > 0.985 && !armed) { armed = true; if (s.status === 'idle') demo.send('start'); }
-      const k = calm ? 1 : 1 - Math.exp(-dt * 4.2), held = s.status === 'waiting', want = held ? 0 : s.status === 'idle' ? 0.2 : 1;
+    update(t, near, enter, narrow, leave) {
+      const dt = Math.min(0.05, t - last || 0.016); last = t; if (near > 0.985 && !leave && !armed) { armed = true; if (s.status === 'idle') demo.send('start'); }
+      // walking on without deciding counts as Skip: nothing risky runs unasked
+      if (leave > 0.02 && s.status === 'waiting') demo.send('skip'); const k = calm ? 1 : 1 - Math.exp(-dt * 4.2), held = s.status === 'waiting', want = held ? 0 : s.status === 'idle' && !leave ? 0.2 : 1;
       ins.forEach((d, i) => { d.position.x = (i ? 1 : -1) * (0.5 + smooth(enter) * 0.98); });
       const was = gate; gate += (want - gate) * (calm ? 1 : 1 - Math.exp(-dt * (held ? 13 : 3.2))); if (held && was > 0.06 && gate <= 0.06 && !calm) shake = 1; shake *= Math.exp(-dt * 7);
       lock += ((held && gate < 0.05 ? 1 : 0) - lock) * (calm ? 1 : 1 - Math.exp(-dt * 11));

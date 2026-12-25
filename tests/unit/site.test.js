@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { ask, done, next, questions, services, words } from '../../src/requests.js';
 import { demo, idle, isRisky, steps } from '../../src/runbook.ts';
 
 const html = readFileSync('index.html', 'utf8');
@@ -17,3 +18,7 @@ test('every local file the page names exists', () => {
 });
 test('every in-page link has a target', () => { for (const [, id] of html.matchAll(/href="#([^"]+)"/g)) expect(html, id).toContain(`id="${id}"`); });
 test('images have a description and a size', () => { for (const [img] of html.matchAll(/<img[^>]+>/g)) { expect(img).toMatch(/alt="[^"]+"/); expect(img).toMatch(/width="\d+" height="\d+"/); } });
+test.each(questions.map((q, i) => [q.text, i]))('request "%s" passes every stage, then stops', (_, i) => {
+  let s = ask(i), seen = []; while (!done(s)) { s = next(s); seen.push(words(s)); } expect(seen).toHaveLength(questions[i].stages.length + 1); expect(next(s)).toEqual(s); expect(services[questions[i].service]).toBeTruthy();
+});
+test('the page lists the same questions as the help desk', () => { for (const q of questions) expect(html).toContain(`>${q.text}</button>`); });
