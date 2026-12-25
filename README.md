@@ -20,6 +20,7 @@ npm run test:e2e   # browser tests (run build first)
 | `src/farm.js` | The farm room: a sample farm, for illustration |
 | `src/room.js` | The control room |
 | `src/campus.js`, `src/requests.js` | The CampusOS help desk and its sample questions |
+| `src/gallery.js`, `src/notices.js`, `src/board.js` | The Noticeboard gallery, its sample notices and the filter |
 | `src/demo.js`, `src/runbook.ts` | The Approve / Skip demo. No command is ever run |
 
 Stack: Vite, JavaScript, Three.js.

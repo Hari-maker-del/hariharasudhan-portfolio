@@ -39,7 +39,8 @@ test('3D: menu opens each room and the runbook starts', async ({ page }) => {
   await expect(page.locator('#runbook h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#demo')).not.toHaveAttribute('data-status', 'idle', { timeout: 60000 });
   await page.locator('header').getByRole('link', { name: 'Contact' }).click(); await expect(page.locator('#contact h2')).toBeInViewport({ timeout: 15000 }); expect(await wide(page)).toBeLessThanOrEqual(0);
 });
-test('3D: a link straight to a room lands there', async ({ page }) => { await page.goto('/?view=3d#noticeboard'); await expect(page.locator('#noticeboard h2')).toBeInViewport({ timeout: 20000 }); await page.waitForTimeout(1500); expect(Math.abs(await page.locator('#noticeboard').evaluate(e => e.getBoundingClientRect().top))).toBeLessThan(4); });
+test('3D: a link straight to a section lands there', async ({ page }) => { await page.goto('/?view=3d#breed'); await expect(page.locator('#breed h2')).toBeInViewport({ timeout: 20000 }); await page.waitForTimeout(1500); expect(Math.abs(await page.locator('#breed').evaluate(e => e.getBoundingClientRect().top))).toBeLessThan(4); });
+test('3D: a link straight to a room lands at its viewing point', async ({ page }) => { await page.goto('/?view=3d#noticeboard'); await expect(page.locator('#noticeboard h2')).toBeInViewport({ timeout: 20000 }); await page.waitForTimeout(1500); expect(Math.abs(await page.evaluate(() => document.getElementById('noticeboard').getBoundingClientRect().top + innerHeight * 1.45))).toBeLessThan(60); });
 test('still page: every menu link lands on its section', async ({ page }) => {
   await page.goto('/?view=2d');
   for (const id of ['puthumai', 'runbook', 'campusos', 'noticeboard', 'breed', 'about', 'contact']) {
@@ -75,4 +76,16 @@ test('3D: the help desk opens from the menu, and walking on skips the risky comm
   await page.locator('summary').click(); await page.locator('header').getByRole('link', { name: 'CampusOS' }).click();
   await expect(page.locator('#campusos h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#desk [aria-pressed=true]')).toHaveCount(1, { timeout: 30000 });
   await expect(page.locator('#demo > p')).toContainText('skipped', { timeout: 20000 });
+});
+test('still page: the notice filter works', async ({ page }) => {
+  await page.goto('/?view=2d#noticeboard'); const b = page.locator('#board'); await b.getByRole('button', { name: 'Placement' }).click();
+  await expect(b.getByRole('status')).toContainText('1 of 7 notices: Placement Cell Registration'); await expect(b.locator('[aria-pressed=true]')).toHaveText('Placement');
+  await b.getByRole('button', { name: 'All' }).click(); await expect(b.getByRole('status')).toContainText('All 7');
+});
+test('3D: the gallery opens from the menu and brings notices forward', async ({ page }) => {
+  test.setTimeout(100_000); const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/?view=3d'); await expect(page.locator('canvas')).toBeVisible({ timeout: 20000 });
+  await page.locator('summary').click(); await page.locator('header').getByRole('link', { name: 'VSB Noticeboard' }).click();
+  await expect(page.locator('#noticeboard h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#board [aria-pressed=true]')).toHaveText('Examination', { timeout: 60000 });
+  await page.locator('#board').getByRole('button', { name: 'General' }).click(); await expect(page.locator('#board [role=status]')).toContainText('Orientation'); expect(errors).toEqual([]);
 });

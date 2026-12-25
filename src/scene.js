@@ -4,6 +4,7 @@ import boxes from './boxes.json';
 import tables from './tables.json';
 import { farmRoom, TABLE } from './farm.js';
 import { campusRoom, COUNTER } from './campus.js';
+import { gallery, DOORZ, HANG, WALLX } from './gallery.js';
 import { controlRoom, DOOR, GATE } from './room.js';
 
 const W = 4.8, H = 3, stage = document.getElementById('stage');
@@ -126,7 +127,7 @@ const database = () => draw(x => {
     x.font = `400 28px ${F}`; tables[n].slice(0, 5).forEach((c, j) => { x.fillStyle = c.endsWith('id') ? '#c3b6ff' : 'rgba(255,255,255,.9)'; x.fillText(c, X + 26, Y + 128 + j * 47); }); });
 });
 
-const hero = panel('puthumai'), agent = panel('runbook'), portal = panel('campusos');
+const hero = panel('puthumai'), agent = panel('runbook'), portal = panel('campusos'), poster = panel('noticeboard');
 const glass = () => new T.MeshPhysicalMaterial({ color: '#c9cdf5', metalness: 0, roughness: 0.08, transparent: true, opacity: 0, envMapIntensity: 1.6, depthWrite: false, side: T.DoubleSide });
 const edge = () => { const p = round(W + 0.14, H + 0.14, 0.13).getPoints(16).map(q => new T.Vector3(q.x, q.y, 0.028)); return new T.LineLoop(new T.BufferGeometry().setFromPoints(p), new T.LineBasicMaterial({ color: '#d9dcf2', transparent: true, opacity: 0 })); };
 const layer = () => { const g = new T.Group(), pane = new T.Mesh(glassG, glass()), ink = new T.Mesh(screenG, screenMat(null, 0.4)); ink.position.z = 0.03; ink.material.depthWrite = false; g.add(pane, ink); g.visible = false; hero.add(g); return Object.assign(g, { pane, ink }); };
@@ -224,7 +225,7 @@ const spill = new T.PointLight('#f4f1e6', 0, 4, 1.8); scene.add(spill);
 const roomLamp = new T.PointLight('#cfe0ff', 0, 14, 1.4); scene.add(roomLamp);
 const room = controlRoom({ scene, many, cube, steel, dark, setup, F, calm, slab, lamp: roomLamp });
 const farm = farmRoom({ scene, many, cube, steel, setup, F, calm, weak });
-const campus = campusRoom({ scene, setup, F, calm, slab });
+const campus = campusRoom({ scene, setup, F, calm, slab }), hangs = gallery({ scene, setup, F, calm, slab });
 { const mirror = floor.onBeforeRender; floor.onBeforeRender = (...a) => { farm.hush(true); campus.hush(true); mirror.apply(floor, a); farm.hush(false); campus.hush(false); }; }
 
 // ------- the walk -------
@@ -233,16 +234,16 @@ let P, narrow;
 function poses() {
   narrow = innerWidth < 860; const n = narrow;
   P = { ox: n ? 0 : 0.19, oy: n ? 0.17 : 0, gap: n ? 1.75 : 1.9, ry: [-0.22, -1.0],
-    cam: [V(0, 1.55, n ? 8.2 : 7.7), V(0, 1.5, Z1 + (n ? 6.4 : 3.75)), V(n ? 0 : -0.1, 2.12, Z1 + (n ? 7.6 : 4.75)), V(0, n ? 3.05 : 2.5, TABLE + (n ? 6.1 : 4.75)), V(0, n ? 1.75 : 1.72, GATE + (n ? 9 : 7.1)), V(0, n ? 1.95 : 1.78, COUNTER + (n ? 6.6 : 5))],
-    look: [V(0, n ? 1.6 : 1.5, -4), V(0, 1.36, Z1), V(0, 1.3, Z1), V(0, n ? 0.95 : 0.98, TABLE + (n ? 0.1 : 0)), V(0, n ? 1.3 : 1.32, GATE), V(0, n ? 0.98 : 1.4, COUNTER)] };
+    cam: [V(0, 1.55, n ? 8.2 : 7.7), V(0, 1.5, Z1 + (n ? 6.4 : 3.75)), V(n ? 0 : -0.1, 2.12, Z1 + (n ? 7.6 : 4.75)), V(0, n ? 3.05 : 2.5, TABLE + (n ? 6.1 : 4.75)), V(0, n ? 1.75 : 1.72, GATE + (n ? 9 : 7.1)), V(0, n ? 1.95 : 1.78, COUNTER + (n ? 6.6 : 5)), V(WALLX + (n ? 2.1 : 1.9), n ? 1.8 : 1.65, DOORZ)],
+    look: [V(0, n ? 1.6 : 1.5, -4), V(0, 1.36, Z1), V(0, 1.3, Z1), V(0, n ? 0.95 : 0.98, TABLE + (n ? 0.1 : 0)), V(0, n ? 1.3 : 1.32, GATE), V(0, n ? 0.98 : 1.4, COUNTER), V(WALLX - HANG, n ? 1.35 : 1.58, DOORZ)] };
 }
 const secs = [...document.querySelectorAll('#walk > section')], copies = secs.map(s => s.firstElementChild), items = [...document.querySelectorAll('#inside li')], plots = [...document.querySelectorAll('#farm li')];
-let goal = [0, 0, 0, 0, 0], now = [0, 0, 0, 0, 0], mode = 0, mx = 0, my = 0, tx = 0, ty = 0, on = -1;
+let goal = [0, 0, 0, 0, 0, 0], now = [0, 0, 0, 0, 0, 0], mode = 0, mx = 0, my = 0, tx = 0, ty = 0, on = -1;
 function read() {
   const y = scrollY, vh = innerHeight, t = secs.map(s => s.offsetTop);
-  goal = [y / (t[1] + vh * 0.12), (y - (t[2] - vh * 0.75)) / (secs[2].offsetHeight - vh * 0.8), (y - (t[3] - vh * 0.95)) / (vh * 2.2), (y - (t[4] - vh * 0.95)) / (vh * 2.6), (y - (t[5] - vh * 0.95)) / (vh * 2.6)].map(v => clamp(v));
+  goal = [y / (t[1] + vh * 0.12), (y - (t[2] - vh * 0.75)) / (secs[2].offsetHeight - vh * 0.8), (y - (t[3] - vh * 0.95)) / (vh * 2.2), (y - (t[4] - vh * 0.95)) / (vh * 2.6), (y - (t[5] - vh * 0.95)) / (vh * 2.6), (y - (t[6] - vh * 0.95)) / (vh * 2.2)].map(v => clamp(v));
   mode = clamp(Math.floor((y - t[3] - vh * 1.2) / (vh * 0.75)), 0, 2); plots.forEach((e, n) => e.classList.toggle('on', n === mode));
-  copies.forEach((c, i) => { const r = secs[i].getBoundingClientRect(), inn = i ? clamp(1 - (r.top + (i > 2 ? vh * 0.3 : 0)) / (vh * 0.4)) : 1, out = i < 5 ? clamp((r.bottom - vh * 0.8) / (vh * 0.2)) : 1, o = i > 2 ? Math.min(clamp((goal[i - 1] - 0.8) / 0.14), out) : i ? Math.min(inn, out) : clamp(1 - (y / vh - 0.12) / 0.3); c.style.setProperty('--o', o.toFixed(3)); c.style.visibility = o < 0.02 ? 'hidden' : ''; });
+  copies.forEach((c, i) => { const r = secs[i].getBoundingClientRect(), inn = i ? clamp(1 - (r.top + (i > 2 ? vh * 0.3 : 0)) / (vh * 0.4)) : 1, out = i < 6 ? clamp((r.bottom - vh * 0.8) / (vh * 0.2)) : 1, o = i > 2 ? Math.min(clamp((goal[i - 1] - 0.8) / 0.14), out) : i ? Math.min(inn, out) : clamp(1 - (y / vh - 0.12) / 0.3); c.style.setProperty('--o', o.toFixed(3)); c.style.visibility = o < 0.02 ? 'hidden' : ''; });
 }
 addEventListener('pointerleave', () => { tilt = 0; }); document.addEventListener('mouseleave', () => { tilt = 0; });
 function size() { poses(); letter(); const w = innerWidth, h = stage.clientHeight; gl.setPixelRatio(ratio || Math.min(devicePixelRatio, weak ? 1.5 : 1.75)); gl.setSize(w, h); cam.aspect = w / h; cam.fov = narrow ? 50 : 42; cam.setViewOffset(w, h, -P.ox * w, P.oy * h, w, h); cam.updateProjectionMatrix(); read(); }
@@ -250,10 +251,11 @@ const c = V(), l = V();
 // A panel starts inside its bay facing the aisle, then slides out and turns to you
 function slide(p, z, o, ry) { const x = ease(o / 0.7), r = ease((o - 0.25) / 0.75); p.position.set(lerp(X + 0.75, 0, x), 1.36, z); p.rotation.y = lerp(-Math.PI / 2, ry, r); }
 function pose(t) {
-  const n0 = now[0], op = clamp((n0 - 0.02) / 0.3), up = entrance(t, op), walk = ease((n0 - 0.13) / 0.87), k = now[1], out = ease((n0 - 0.68) / 0.32), back1 = ease(now[2] / 0.4), b = ease(k / 0.3) * (1 - ease(now[2] / 0.22)), go = ease((now[2] - 0.06) / 0.94), on3 = ease(now[3]), inFarm = ease((now[2] - 0.5) / 0.36), out2 = 0, on4 = ease(now[4]), seen = ease((now[4] - 0.3) / 0.3), inRoom = ease((now[3] - 0.66) / 0.3) * (1 - ease((now[4] - 0.25) / 0.25)), jolt = room.update(t, inRoom, (now[3] - 0.4) / 0.14, narrow, goal[4]), storm = farm.update(t, inFarm, (now[2] - 0.52) / 0.14, mode, narrow, now[3]) || 0, warm = inFarm * (1 - ease((now[3] - 0.66) / 0.3)); campus.update(t, now[3] > 0.5 ? 1 : 0, seen, narrow);
-  c.copy(P.cam[0]).lerp(P.cam[1], walk).lerp(P.cam[2], ease(k / 0.3)).lerp(P.cam[3], go).lerp(P.cam[4], on3).lerp(P.cam[5], on4); if (go > 0 && on3 === 0) c.y = lerp(P.cam[2].y, P.cam[3].y, ease((go - 0.9) / 0.1)) * (1 - 0.18 * Math.sin(Math.PI * go) ** 2); l.copy(P.look[0]).lerp(P.look[1], walk).lerp(P.look[2], ease(k / 0.3)).lerp(P.look[3], ease((go - 0.35) / 0.65)).lerp(P.look[4], ease(now[3] / 0.45)).lerp(P.look[5], ease(now[4] / 0.5));
-  if (go > 0 && go < 1) l.z = Math.min(l.z, c.z - 4);
-  if (!calm) c.y += Math.sin(c.z * 2.4) * 0.008; cam.position.set(c.x + mx * 0.16, c.y + my * 0.07 + jolt, c.z); cam.lookAt(l);
+  const n0 = now[0], op = clamp((n0 - 0.02) / 0.3), up = entrance(t, op), walk = ease((n0 - 0.13) / 0.87), k = now[1], out = ease((n0 - 0.68) / 0.32), back1 = ease(now[2] / 0.4), b = ease(k / 0.3) * (1 - ease(now[2] / 0.22)), go = ease((now[2] - 0.06) / 0.94), on3 = ease(now[3]), inFarm = ease((now[2] - 0.5) / 0.36), out2 = 0, on4 = ease(now[4]), on5 = now[5], inn5 = ease((on5 - 0.4) / 0.45), seen = ease((now[4] - 0.3) / 0.3) * (1 - inn5), inRoom = ease((now[3] - 0.66) / 0.3) * (1 - ease((now[4] - 0.25) / 0.25)), jolt = room.update(t, inRoom, (now[3] - 0.4) / 0.14, narrow, goal[4]), storm = farm.update(t, inFarm, (now[2] - 0.52) / 0.14, mode, narrow, now[3]) || 0, warm = inFarm * (1 - ease((now[3] - 0.66) / 0.3)); campus.update(t, now[3] > 0.5 && on5 < 0.92 ? 1 : 0, seen, narrow); hangs.update(t, now[4] > 0.6, inn5, narrow, poster); poster.visible = now[4] > 0.6;
+  c.copy(P.cam[0]).lerp(P.cam[1], walk).lerp(P.cam[2], ease(k / 0.3)).lerp(P.cam[3], go).lerp(P.cam[4], on3).lerp(P.cam[5], on4); if (on5 > 0) { const q = P.cam[6]; c.set(lerp(c.x, q.x, ease((on5 - 0.1) / 0.9)), lerp(c.y, q.y, on5), lerp(c.z, q.z, ease(on5 / 0.5))); } if (go > 0 && on3 === 0) c.y = lerp(P.cam[2].y, P.cam[3].y, ease((go - 0.9) / 0.1)) * (1 - 0.18 * Math.sin(Math.PI * go) ** 2); l.copy(P.look[0]).lerp(P.look[1], walk).lerp(P.look[2], ease(k / 0.3)).lerp(P.look[3], ease((go - 0.35) / 0.65)).lerp(P.look[4], ease(now[3] / 0.45)).lerp(P.look[5], ease(now[4] / 0.5)); if (on5 > 0) { const a = Math.atan2(l.x - c.x, c.z - l.z), q = P.look[6], w = ease(on5 / 0.6), r = lerp(a, Math.atan2(q.x - c.x, c.z - q.z), w), d = Math.max(3, Math.hypot(q.x - c.x, q.z - c.z)); l.set(c.x + Math.sin(r) * d, lerp(l.y, q.y, w), c.z - Math.cos(r) * d); }
+  floor.scale.x = ceil.scale.x = on5 > 0 ? 3 : 1;
+  if (go > 0 && go < 1 && !on5) l.z = Math.min(l.z, c.z - 4);
+  if (!calm) c.y += Math.sin(c.z * 2.4) * 0.008; cam.position.set(c.x + mx * 0.16 * (1 - inn5), c.y + my * 0.07 + jolt, c.z + mx * 0.16 * inn5); cam.lookAt(l);
   const ox = P.ox * ease((n0 - 0.3) / 0.45); cam.setViewOffset(innerWidth, stage.clientHeight, -ox * innerWidth, P.oy * stage.clientHeight * (narrow ? lerp(0.35, 1, ease((n0 - 0.3) / 0.45)) : 1), innerWidth, stage.clientHeight);
   document.body.style.setProperty('--s', ease((n0 - 0.3) / 0.3).toFixed(3)); const o1 = out * (1 - back1), hall = clamp((op - 0.25) * 1.5); open[0](ease(o1 / 0.45));
   slide(hero, Z1, o1, lerp(P.ry[0], P.ry[1], b)); shown += ((room.state.status === 'done' ? 1 : 0) - shown) * (calm ? 1 : step * 0.35); agent.position.set(3.4 * ease(now[4] / 0.16), lerp(1.2, 1.32, shown), GATE + lerp(-5.4, 0.55, shown)); agent.rotation.y = -0.1 * shown; agent.scale.setScalar(lerp(0.44, 0.5, shown)); hero.visible = o1 > 0.005; agent.visible = inRoom > 0.01 && now[4] < 0.2;
@@ -261,7 +263,7 @@ function pose(t) {
   const g = P.gap; sheet.position.z = b * g * 2; app.position.z = 0.06 + b * g; app.visible = b > 0.01;
   hero.position.x -= b * Math.sin(hero.rotation.y) * g * 0.42; hero.position.z -= b * Math.cos(hero.rotation.y) * g * 0.42;
   lamps.forEach((p, i) => { const z = Math.min(c.z - 0.5, -0.9) - i * 3.6; p.position.set(0, 2.7, z); p.intensity = lerp(0, 20, hall) * (1 - 0.5 * o1) * (1 - 0.72 * inRoom) * (1 - 0.8 * warm); });
-  sky.intensity = lerp(0.35 * up, 1.7, hall * ease((3.4 - c.z) / 3)); scene.environmentIntensity = lerp(0.42 * up, 1.5, hall * ease((3.4 - c.z) / 3)) - 0.7 * o1 - 0.75 * inRoom; sky.intensity *= (1 + 0.15 * seen) * (1 - 0.55 * inRoom) * (1 - 0.5 * warm); scene.environmentIntensity -= 0.75 * warm + 0.35 * seen; if (seen > 0.01) { spill.color.set('#effffb'); spill.distance = 14; } else if (warm > 0.01) { spill.color.set('#ffc489').lerp(col.set('#9fb4d2'), storm); spill.distance = 13; } else { spill.color.set('#f4f1e6'); spill.distance = 4; } if (seen > 0.01) spill.position.set(1.2, 2.9, COUNTER + 3.2); else if (warm > 0.01) spill.position.set(3.4, 2.5, TABLE + 0.6); else spill.position.set(-0.3, 1.4, Z1 + 0.9); spill.intensity = seen * 9 + warm * (narrow ? 14 : 22) * (1 - 0.6 * storm) + 1.6 * Math.max(o1 * (1 - b * 0.6), out2 * 0.4);
+  sky.intensity = lerp(0.35 * up, 1.7, hall * ease((3.4 - c.z) / 3)); scene.environmentIntensity = lerp(0.42 * up, 1.5, hall * ease((3.4 - c.z) / 3)) - 0.7 * o1 - 0.75 * inRoom; sky.intensity *= (1 + 0.15 * seen) * (1 - 0.55 * inRoom) * (1 - 0.5 * warm); scene.environmentIntensity -= 0.75 * warm + 0.35 * seen; if (inn5 > 0.5) { spill.color.set('#ffd9a8'); spill.distance = 12; } else if (seen > 0.01) { spill.color.set('#effffb'); spill.distance = 14; } else if (warm > 0.01) { spill.color.set('#ffc489').lerp(col.set('#9fb4d2'), storm); spill.distance = 13; } else { spill.color.set('#f4f1e6'); spill.distance = 4; } if (inn5 > 0.5) spill.position.set(WALLX + 4.6, 3.1, DOORZ + 0.8); else if (seen > 0.01) spill.position.set(1.2, 2.9, COUNTER + 3.2); else if (warm > 0.01) spill.position.set(3.4, 2.5, TABLE + 0.6); else spill.position.set(-0.3, 1.4, Z1 + 0.9); scene.environmentIntensity -= 0.75 * inn5; sky.intensity *= 1 - 0.55 * inn5; spill.intensity = (inn5 > 0.5 ? (inn5 - 0.5) * 20 : 0) + seen * 9 * (inn5 > 0.5 ? 0 : 1) + warm * (narrow ? 14 : 22) * (1 - 0.6 * storm) + 1.6 * Math.max(o1 * (1 - b * 0.6), out2 * 0.4);
   const to = b > 0.5 ? (k < 0.4 ? 0 : k < 0.68 ? 1 : 2) : 0; if (to !== on) { on = to; items.forEach((e, n) => e.classList.toggle('on', n === on)); }
   const s = (n, lo) => (b < 0.5 || n === on ? 1 : lo), u = hero.scr.material.uniforms, ap = app.ink.material.uniforms, bk = back.material.uniforms, m = step;
   u.sweep.value = lerp(-0.5, 0.9, o1) + mx * 0.3; agent.scr.material.uniforms.dim.value = 0.6 + 0.4 * shown;
