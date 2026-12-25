@@ -5,6 +5,7 @@ import tables from './tables.json';
 import { farmRoom, TABLE } from './farm.js';
 import { campusRoom, COUNTER } from './campus.js';
 import { gallery, DOORZ, HANG, WALLX } from './gallery.js';
+import { rooftop } from './roof.js';
 import { controlRoom, DOOR, GATE } from './room.js';
 
 const W = 4.8, H = 3, stage = document.getElementById('stage');
@@ -238,10 +239,12 @@ function poses() {
     look: [V(0, n ? 1.6 : 1.5, -4), V(0, 1.36, Z1), V(0, 1.3, Z1), V(0, n ? 0.95 : 0.98, TABLE + (n ? 0.1 : 0)), V(0, n ? 1.3 : 1.32, GATE), V(0, n ? 0.98 : 1.4, COUNTER), V(WALLX - HANG, n ? 1.35 : 1.58, DOORZ)] };
 }
 const secs = [...document.querySelectorAll('#walk > section')], copies = secs.map(s => s.firstElementChild), items = [...document.querySelectorAll('#inside li')], plots = [...document.querySelectorAll('#farm li')];
+const last1 = document.getElementById('contact'), talk = last1.firstElementChild; let roof, out1 = 0, out = 0;
 let goal = [0, 0, 0, 0, 0, 0], now = [0, 0, 0, 0, 0, 0], mode = 0, mx = 0, my = 0, tx = 0, ty = 0, on = -1;
 function read() {
   const y = scrollY, vh = innerHeight, t = secs.map(s => s.offsetTop);
   goal = [y / (t[1] + vh * 0.12), (y - (t[2] - vh * 0.75)) / (secs[2].offsetHeight - vh * 0.8), (y - (t[3] - vh * 0.95)) / (vh * 2.2), (y - (t[4] - vh * 0.95)) / (vh * 2.6), (y - (t[5] - vh * 0.95)) / (vh * 2.6), (y - (t[6] - vh * 0.95)) / (vh * 2.2)].map(v => clamp(v));
+  out1 = clamp((y - (last1.offsetTop - vh * 0.85)) / (vh * 2.1)); talk.style.setProperty('--o', clamp((out1 - 0.62) / 0.24).toFixed(3)); talk.style.visibility = out1 < 0.63 ? 'hidden' : '';
   mode = clamp(Math.floor((y - t[3] - vh * 1.2) / (vh * 0.75)), 0, 2); plots.forEach((e, n) => e.classList.toggle('on', n === mode));
   copies.forEach((c, i) => { const r = secs[i].getBoundingClientRect(), inn = i ? clamp(1 - (r.top + (i > 2 ? vh * 0.3 : 0)) / (vh * 0.4)) : 1, out = i < 6 ? clamp((r.bottom - vh * 0.8) / (vh * 0.2)) : 1, o = i > 2 ? Math.min(clamp((goal[i - 1] - 0.8) / 0.14), out) : i ? Math.min(inn, out) : clamp(1 - (y / vh - 0.12) / 0.3); c.style.setProperty('--o', o.toFixed(3)); c.style.visibility = o < 0.02 ? 'hidden' : ''; });
 }
@@ -272,15 +275,21 @@ function pose(t) {
   const pa = app.pane.material, pb = sheetPane.material; pa.opacity += (b * (on === 2 ? 0.05 : 0.15) - pa.opacity) * m; pb.opacity += (b * (on === 0 ? 0.15 : 0.05) - pb.opacity) * m;
   time.value = calm ? 0 : t;
 }
+// the rooftop is built once the gallery comes near, so the first step outside does not stall
+function outside(t) {
+  document.body.style.setProperty('--s', 1); roof ??= rooftop({ slab, setup, calm }); const w = innerWidth, h = stage.clientHeight; roof.cam.aspect = w / h; roof.cam.fov = narrow ? 50 : 42; roof.cam.setViewOffset(w, h, -P.ox * w, P.oy * h, w, h); roof.update(t, out, narrow, mx, my);
+}
 function frame(t) {
   if (!root.classList.contains('on3d')) { gl.setAnimationLoop(null); gl.dispose(); gl.domElement.remove(); return; }
-  requestAnimationFrame(frame); if (document.hidden || more.getBoundingClientRect().top <= 0) { last = t; return; }
+  requestAnimationFrame(frame); const open1 = last1.getBoundingClientRect().top < innerHeight; if (document.hidden || (!open1 && more.getBoundingClientRect().top <= 0)) { last = t; if (!open1) out = out1; return; }
   const dt = Math.min(0.05, (t - last) / 1000), q = calm ? 1 : 1 - Math.exp(-dt * 4.5); last = t; step = 1 - Math.exp(-dt * 6);
   // keep it smooth on weaker devices by drawing fewer pixels
   if (++seen > 40) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.026 && seen > 90) { ratio = Math.max(0.7, gl.getPixelRatio() * 0.8); if (ratio < gl.getPixelRatio()) gl.setPixelRatio(ratio); seen = 41; slow = 0; }
     // still stuttering at the lowest quality: the still page is the better experience
     else if (slow > 0.045 && seen > 200 && ratio <= 0.7 && !forced) return giveUp(); }
-  now = now.map((v, i) => v + (goal[i] - v) * q); mx += (tx - mx) * q * 0.6; my += (ty - my) * q * 0.6; pose(t / 1000); gl.render(scene, cam);
+  now = now.map((v, i) => v + (goal[i] - v) * q); mx += (tx - mx) * q * 0.6; my += (ty - my) * q * 0.6; if (open1) { out += (out1 - out) * q; outside(t / 1000); gl.render(roof.scene, roof.cam); return; }
+  if (!roof && now[4] > 0.9) { outside(0); gl.compileAsync(roof.scene, roof.cam); }
+  pose(t / 1000); gl.render(scene, cam);
 }
 addEventListener('scroll', read, { passive: true }); addEventListener('resize', size);
 if (!weak && !calm) addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; tx0 = tx; tilt = 1; ty = 1 - e.clientY / innerHeight * 2; });

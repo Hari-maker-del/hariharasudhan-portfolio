@@ -89,3 +89,15 @@ test('3D: the gallery opens from the menu and brings notices forward', async ({ 
   await expect(page.locator('#noticeboard h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#board [aria-pressed=true]')).toHaveText('Examination', { timeout: 60000 });
   await page.locator('#board').getByRole('button', { name: 'General' }).click(); await expect(page.locator('#board [role=status]')).toContainText('Orientation'); expect(errors).toEqual([]);
 });
+test('still page: contact has its picture and every link', async ({ page }) => {
+  await page.goto('/?view=2d#contact'); const c = page.locator('#contact'); await expect(c.locator('h2')).toBeInViewport();
+  for (const n of ['pvhari41@gmail.com', 'LinkedIn', 'GitHub', 'Resume']) await expect(c.getByRole('link', { name: n })).toBeVisible();
+  expect(await c.evaluate(e => getComputedStyle(e).backgroundImage)).toContain('roof.webp'); expect((await page.request.get('/roof.webp')).ok()).toBe(true);
+});
+test('3D: contact opens on the rooftop and its links can be used', async ({ page }) => {
+  test.setTimeout(100_000); const errors = []; page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  await page.goto('/?view=3d'); await expect(page.locator('canvas')).toBeVisible({ timeout: 20000 }); await page.locator('header').getByRole('link', { name: 'Contact' }).click();
+  await expect(page.locator('#contact h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#contact .copy')).toHaveCSS('opacity', '1', { timeout: 15000 });
+  for (const n of ['pvhari41@gmail.com', 'LinkedIn', 'GitHub', 'Resume']) { const l = page.locator('#contact').getByRole('link', { name: n }); await expect(l).toBeInViewport({ ratio: 1 }); await l.click({ trial: true }); }
+  await page.locator('header').getByRole('link', { name: 'About' }).click(); await expect(page.locator('#about h2')).toBeInViewport({ timeout: 15000 }); expect(errors).toEqual([]);
+});
