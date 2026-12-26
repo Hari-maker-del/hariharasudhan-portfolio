@@ -5,6 +5,7 @@ import tables from './tables.json';
 import { farmRoom, TABLE } from './farm.js';
 import { campusRoom, COUNTER } from './campus.js';
 import { gallery, DOORZ, HANG, WALLX } from './gallery.js';
+import { isOpen } from './resume.js';
 import { rooftop } from './roof.js';
 import { controlRoom, DOOR, GATE } from './room.js';
 
@@ -33,7 +34,7 @@ const metal = () => new T.MeshPhysicalMaterial({ color: '#84888f', metalness: 1,
 
 const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
 const setup = t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = aniso; return t; };
-const load = n => setup(new T.TextureLoader().load(`/shots/${n}.jpg`));
+const load = n => setup(new T.TextureLoader().load(`/shots/${n}.webp`));
 
 // The lit image, with a soft glare across the glass
 const screenMat = (map, glare = 1) => new T.ShaderMaterial({ transparent: true, uniforms: { map: { value: map }, dim: { value: 1 }, a: { value: 1 }, g: { value: glare }, sweep: { value: 0 }, bg: { value: BG } },
@@ -240,6 +241,7 @@ function poses() {
 }
 const secs = [...document.querySelectorAll('#walk > section')], copies = secs.map(s => s.firstElementChild), items = [...document.querySelectorAll('#inside li')], plots = [...document.querySelectorAll('#farm li')];
 const last1 = document.getElementById('contact'), talk = last1.firstElementChild; let roof, out1 = 0, out = 0;
+const ears = new AbortController();
 let goal = [0, 0, 0, 0, 0, 0], now = [0, 0, 0, 0, 0, 0], mode = 0, mx = 0, my = 0, tx = 0, ty = 0, on = -1;
 function read() {
   const y = scrollY, vh = innerHeight, t = secs.map(s => s.offsetTop);
@@ -248,7 +250,7 @@ function read() {
   mode = clamp(Math.floor((y - t[3] - vh * 1.2) / (vh * 0.75)), 0, 2); plots.forEach((e, n) => e.classList.toggle('on', n === mode));
   copies.forEach((c, i) => { const r = secs[i].getBoundingClientRect(), inn = i ? clamp(1 - (r.top + (i > 2 ? vh * 0.3 : 0)) / (vh * 0.4)) : 1, out = i < 6 ? clamp((r.bottom - vh * 0.8) / (vh * 0.2)) : 1, o = i > 2 ? Math.min(clamp((goal[i - 1] - 0.8) / 0.14), out) : i ? Math.min(inn, out) : clamp(1 - (y / vh - 0.12) / 0.3); c.style.setProperty('--o', o.toFixed(3)); c.style.visibility = o < 0.02 ? 'hidden' : ''; });
 }
-addEventListener('pointerleave', () => { tilt = 0; }); document.addEventListener('mouseleave', () => { tilt = 0; });
+addEventListener('pointerleave', () => { tilt = 0; }, { signal: ears.signal }); document.addEventListener('mouseleave', () => { tilt = 0; }, { signal: ears.signal });
 function size() { poses(); letter(); const w = innerWidth, h = stage.clientHeight; gl.setPixelRatio(ratio || Math.min(devicePixelRatio, weak ? 1.5 : 1.75)); gl.setSize(w, h); cam.aspect = w / h; cam.fov = narrow ? 50 : 42; cam.setViewOffset(w, h, -P.ox * w, P.oy * h, w, h); cam.updateProjectionMatrix(); read(); }
 const c = V(), l = V();
 // A panel starts inside its bay facing the aisle, then slides out and turns to you
@@ -279,9 +281,14 @@ function pose(t) {
 function outside(t) {
   document.body.style.setProperty('--s', 1); roof ??= rooftop({ slab, setup, calm }); const w = innerWidth, h = stage.clientHeight; roof.cam.aspect = w / h; roof.cam.fov = narrow ? 50 : 42; roof.cam.setViewOffset(w, h, -P.ox * w, P.oy * h, w, h); roof.update(t, out, narrow, mx, my);
 }
+// switching to the still page gives everything back: listeners, shapes, pictures and the drawing surface
+function release() {
+  ears.abort(); for (const s of [scene, roof?.scene]) s?.traverse(o => { o.geometry?.dispose(); o.dispose?.(); for (const m of [o.material ?? []].flat()) { for (const v of [...Object.values(m), ...Object.values(m.uniforms ?? {}).map(u => u.value)]) if (v?.isTexture) v.dispose(); m.dispose(); } });
+  scene.environment?.dispose(); gl.dispose(); gl.domElement.remove();
+}
 function frame(t) {
-  if (!root.classList.contains('on3d')) { gl.setAnimationLoop(null); gl.dispose(); gl.domElement.remove(); return; }
-  requestAnimationFrame(frame); const open1 = last1.getBoundingClientRect().top < innerHeight; if (document.hidden || (!open1 && more.getBoundingClientRect().top <= 0)) { last = t; if (!open1) out = out1; return; }
+  if (!root.classList.contains('on3d')) return release();
+  requestAnimationFrame(frame); const open1 = last1.getBoundingClientRect().top < innerHeight; if (document.hidden || isOpen() || (!open1 && more.getBoundingClientRect().top <= 0)) { last = t; if (!open1) out = out1; return; }
   const dt = Math.min(0.05, (t - last) / 1000), q = calm ? 1 : 1 - Math.exp(-dt * 4.5); last = t; step = 1 - Math.exp(-dt * 6);
   // keep it smooth on weaker devices by drawing fewer pixels
   if (++seen > 40) { slow = slow * 0.95 + dt * 0.05; if (slow > 0.026 && seen > 90) { ratio = Math.max(0.7, gl.getPixelRatio() * 0.8); if (ratio < gl.getPixelRatio()) gl.setPixelRatio(ratio); seen = 41; slow = 0; }
@@ -291,6 +298,6 @@ function frame(t) {
   if (!roof && now[4] > 0.9) { outside(0); gl.compileAsync(roof.scene, roof.cam); }
   pose(t / 1000); gl.render(scene, cam);
 }
-addEventListener('scroll', read, { passive: true }); addEventListener('resize', size);
-if (!weak && !calm) addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; tx0 = tx; tilt = 1; ty = 1 - e.clientY / innerHeight * 2; });
+addEventListener('scroll', read, { passive: true, signal: ears.signal }); addEventListener('resize', size, { signal: ears.signal });
+if (!weak && !calm) addEventListener('pointermove', e => { tx = e.clientX / innerWidth * 2 - 1; tx0 = tx; tilt = 1; ty = 1 - e.clientY / innerHeight * 2; }, { signal: ears.signal });
 size(); now = [...goal]; requestAnimationFrame(frame);
