@@ -8,7 +8,7 @@ test('still page: all content, accessible, nothing broken', async ({ page }) => 
   const bad = []; page.on('response', r => r.status() >= 400 && bad.push(r.url()));
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/');
   await expect(page.locator('html')).not.toHaveClass(/on3d/); await expect(page.locator('canvas')).toHaveCount(0);
-  for (const n of ['Hariharasudhan P', 'Puthumai Ulavan', 'A farm on one table', 'Runbook Following Agent', 'CampusOS', 'VSB Noticeboard', 'Cattle & Buffalo Breed Analyzer', 'About', 'Let’s talk']) await expect(page.getByRole('heading', { name: n, exact: true })).toBeVisible();
+  for (const n of ['Hariharasudhan P', 'Puthumai Ulavan', 'A farm on one table', 'Runbook Following Agent', 'CampusOS', 'VSB Noticeboard', 'ANIVERA', 'About', 'Let’s talk']) await expect(page.getByRole('heading', { name: n, exact: true })).toBeVisible();
   for (const i of await page.locator('img').all()) { await i.scrollIntoViewIfNeeded(); await expect.poll(() => i.evaluate(e => e.naturalWidth)).toBeGreaterThan(0); }
   expect(await wide(page)).toBeLessThanOrEqual(0); expect(bad).toEqual([]);
   expect((await new Axe({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
@@ -39,11 +39,11 @@ test('3D: menu opens each room and the runbook starts', async ({ page }) => {
   await expect(page.locator('#runbook h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#demo')).not.toHaveAttribute('data-status', 'idle', { timeout: 60000 });
   await page.locator('header').getByRole('link', { name: 'Contact' }).click(); await expect(page.locator('#contact h2')).toBeInViewport({ timeout: 15000 }); expect(await wide(page)).toBeLessThanOrEqual(0);
 });
-test('3D: a link straight to a section lands there', async ({ page }) => { await page.goto('/?view=3d#breed'); await expect(page.locator('#breed h2')).toBeInViewport({ timeout: 20000 }); await page.waitForTimeout(1500); expect(Math.abs(await page.locator('#breed').evaluate(e => e.getBoundingClientRect().top))).toBeLessThan(4); });
+test('3D: a link straight to a section lands there', async ({ page }) => { await page.goto('/?view=3d#anivera'); await expect(page.locator('#anivera h2')).toBeInViewport({ timeout: 20000 }); await page.waitForTimeout(1500); expect(Math.abs(await page.locator('#anivera').evaluate(e => e.getBoundingClientRect().top))).toBeLessThan(4); });
 test('3D: a link straight to a room lands at its viewing point', async ({ page }) => { await page.goto('/?view=3d#noticeboard'); await expect(page.locator('#noticeboard h2')).toBeInViewport({ timeout: 20000 }); await page.waitForTimeout(1500); expect(Math.abs(await page.evaluate(() => document.getElementById('noticeboard').getBoundingClientRect().top + innerHeight * 1.45))).toBeLessThan(60); });
 test('still page: every menu link lands on its section', async ({ page }) => {
   await page.goto('/?view=2d');
-  for (const id of ['puthumai', 'runbook', 'campusos', 'noticeboard', 'breed', 'about', 'contact']) {
+  for (const id of ['puthumai', 'runbook', 'campusos', 'noticeboard', 'anivera', 'about', 'contact']) {
     if (!['about', 'contact'].includes(id)) await page.locator('summary').click();
     await page.locator(`header a[href="#${id}"]`).click(); await expect(page.locator(`#${id} h2`)).toBeInViewport({ timeout: 8000 }); await expect(page.locator(`#${id} h2`)).toBeFocused();
   }
