@@ -7,7 +7,7 @@ import { campusRoom, COUNTER } from './campus.js';
 import { gallery, DOORZ, HANG, WALLX } from './gallery.js';
 import { isOpen } from './resume.js';
 import { rooftop } from './roof.js';
-import { controlRoom, DOOR, GATE } from './room.js';
+import { controlRoom, GATE } from './room.js';
 
 const W = 4.8, H = 3, stage = document.getElementById('stage');
 const forced = new URLSearchParams(location.search).get('view') === '3d';
@@ -222,7 +222,7 @@ const floor = new Reflector(new T.PlaneGeometry(12, 100), { textureWidth: weak ?
 floor.rotation.x = -Math.PI / 2; floor.position.z = -31; scene.add(floor);
 
 const sky = new T.HemisphereLight('#cfd9ff', '#262a34', 1.7); scene.add(sky);
-const lamps = [0, 1, 2].map(i => { const l = new T.PointLight('#e4eaff', 20, 11, 1.5); scene.add(l); return l; });
+const lamps = [0, 1, 2].map(() => { const l = new T.PointLight('#e4eaff', 20, 11, 1.5); scene.add(l); return l; });
 const spill = new T.PointLight('#f4f1e6', 0, 4, 1.8); scene.add(spill);
 const roomLamp = new T.PointLight('#cfe0ff', 0, 14, 1.4); scene.add(roomLamp);
 const room = controlRoom({ scene, many, cube, steel, dark, setup, F, calm, slab, lamp: roomLamp });
