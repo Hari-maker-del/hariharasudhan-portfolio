@@ -33,7 +33,7 @@
     <details><summary>Work</summary><div>
       <a href="#puthumai">Puthumai Ulavan</a><a href="#runbook">Runbook Following Agent</a><a href="#campusos">CampusOS</a><a href="#noticeboard">VSB Noticeboard</a><a href="#breed">Cattle &amp; Buffalo Breed Analyzer</a>
     </div></details>
-    <a href="#about">About</a><a href="#contact">Contact</a><a class="cv" href="/assets/Hariharasudhan_P_Resume.pdf">Resume</a>
+    <a href="#about">About</a><a href="#contact">Contact</a><a class="cv" href="/assets/Hariharasudhan_P_Resume.pdf" data-resume>Resume</a>
   </nav>
 </header>
 <main>
@@ -41,13 +41,13 @@
   <section id="top"><div class="copy">
     <h1>Hariharasudhan&nbsp;P</h1>
     <p class="lead">Aspiring software developer building full-stack and AI-powered applications.</p>
-    <p class="act"><a class="btn" href="#puthumai">View work</a><a class="link" href="/assets/Hariharasudhan_P_Resume.pdf">Resume</a><button id="say" type="button" lang="en">English</button></p>
+    <p class="act"><a class="btn" href="#puthumai">View work</a><a class="link" href="/assets/Hariharasudhan_P_Resume.pdf" data-resume>Resume</a><button id="say" type="button" lang="en">English</button></p>
   </div><img class="still face" src="/portrait.webp" width="1300" height="1043" alt="Portrait of Hariharasudhan"></section>
   <section id="puthumai"><div class="copy">
     <h2>Puthumai Ulavan</h2>
     <p class="lead">One workspace where farmers plan crops, track expenses and check local weather, in Tamil and English.</p>
     <p class="act"><a class="btn" href="https://puthumai-ulavan.vercel.app">Open live site</a><a class="link" href="https://github.com/Hari-maker-del/puthumai_ulavan">View code</a></p>
-  </div><img class="still shot" src="/shots/puthumai.jpg" width="1600" height="1000" loading="lazy" alt="Puthumai Ulavan home page with the headline Every season starts with a better plan"></section>
+  </div><img class="still shot" src="/shots/puthumai.webp" width="1600" height="1000" loading="lazy" alt="Puthumai Ulavan home page with the headline Every season starts with a better plan"></section>
   <section id="inside"><div class="copy">
     <h2>How it is built</h2>
     <ol>
@@ -70,29 +70,59 @@
     <p class="lead">Reads a Markdown runbook, runs the safe commands and stops to ask before the risky ones. Built with Python, FastAPI and React.</p>
     <div id="demo"><ol aria-hidden="true"><li></li><li></li><li></li><li></li><li></li><li></li><li></li></ol><p role="status">Seven commands, one of them risky.</p><div class="act"></div></div>
     <p class="note">A demo. No command really runs. <a href="https://github.com/Hari-maker-del/runbook-following-agent">View code</a></p>
-  </div><img class="still shot" src="/shots/runbook.jpg" width="1600" height="1000" loading="lazy" alt="Runbook Following Agent paused at rm old.log, asking the user to continue or skip"></section>
+  </div><img class="still shot" src="/shots/runbook.webp" width="1600" height="1000" loading="lazy" alt="Runbook Following Agent paused at rm old.log, asking the user to continue or skip"></section>
   <section id="campusos"><div class="copy">
     <h2>CampusOS</h2>
     <p class="lead">An AI college enquiry assistant. Ask in English, Tamil or a mix, and it finds the service and tracks your request. Built with React, TypeScript and Supabase.</p>
     <div id="desk"><div class="asks" role="group" aria-label="Sample questions"><button type="button">I need a bonafide for my scholarship</button><button type="button">IT department appointment venum</button><button type="button" lang="ta">எனக்கு உதவி வேண்டும்</button></div><p role="status">Pick a question to see where it goes.</p><div class="bars" aria-hidden="true"></div></div>
     <p class="note">A sample desk. Nothing is sent. <a href="https://github.com/Hari-maker-del/AI-chatbox-college-enquiry">View code</a></p>
-  </div><img class="still shot" src="/shots/campusos.jpg" width="960" height="600" loading="lazy" alt="CampusOS home page with the headline Your digital campus"></section>
+  </div><img class="still shot" src="/shots/campusos.webp" width="960" height="600" loading="lazy" alt="CampusOS home page with the headline Your digital campus"></section>
   <section id="noticeboard"><div class="copy">
     <h2>VSB Noticeboard</h2>
     <p class="lead">A college department portal that puts notices, timetables, assignments and exams in one place. Built with Node.js, Express and PostgreSQL.</p>
     <div id="board"><div class="kinds" role="group" aria-label="Show notices"><button type="button" data-kind="" aria-pressed="true">All</button><button type="button" data-kind="Academic" aria-pressed="false">Academic</button><button type="button" data-kind="Examination" aria-pressed="false">Examination</button><button type="button" data-kind="Placement" aria-pressed="false">Placement</button><button type="button" data-kind="Events" aria-pressed="false">Events</button><button type="button" data-kind="General" aria-pressed="false">General</button></div><p role="status">All 7 notices are on the wall.</p></div>
     <p class="note">Sample notices. <a href="https://github.com/Hari-maker-del/vsb-noticeboard">View code</a></p>
-  </div><img class="still shot" src="/shots/noticeboard.jpg" width="1600" height="1000" loading="lazy" alt="VSB Noticeboard home page with the headline Everything important, nothing missed"></section>
+  </div><img class="still shot" src="/shots/noticeboard.webp" width="1600" height="1000" loading="lazy" alt="VSB Noticeboard home page with the headline Everything important, nothing missed"></section>
 </div>
 <div id="more">
-  <section id="breed" class="brief"><h2>Cattle &amp; Buffalo Breed Analyzer</h2><div><p class="lead">A computer vision project that identifies cattle and buffalo types from a photo.</p><p class="stack">Python, OpenCV, machine learning</p></div></section>
+  <section id="breed">
+    <div class="head"><h2>Cattle &amp; Buffalo Breed Analyzer</h2><div>
+      <p class="lead">Pashu Parichay is a computer vision project that identifies Indian cattle and buffalo breeds from a photo.</p>
+      <p class="stack">Python, OpenCV, machine learning</p>
+    </div></div>
+    <div class="study">
+      <div class="blank" role="img" aria-label="Empty frame. No screenshot of this project has been added yet."><p>Screenshot to be added</p></div>
+      <div>
+        <h3>The problem</h3><p>Many breeds look alike, and telling them apart usually takes someone who knows them well.</p>
+        <h3>How it works</h3><ol><li>A photo of the animal goes in</li><li>OpenCV and a machine learning model analyse it</li><li>The likely breed comes out</li></ol>
+        <h3>Could come next</h3><p>Not built yet: use on a phone in the field, and a link to the animal records of a farm.</p>
+        <p class="note">The source code is not public yet.</p>
+      </div>
+    </div>
+  </section>
   <section id="about">
     <h2>About</h2>
-    <p class="big">I like taking an idea from a rough problem statement to a working interface, backend and deployed product. I learn fastest by building things people can use.</p>
+    <p class="big">I’m a second-year B.Tech Information Technology student. I like taking an idea from a rough problem statement to a working interface, backend and deployed product.</p>
+    <p class="lead">My interests are full-stack development, artificial intelligence, software engineering and product development. I’m working towards becoming a full-stack engineer and starting a technology company of my own.</p>
+    <h3 class="over">How I like to build</h3>
+    <div class="facts ways">
+      <div><h4>Start from a real day</h4><p>Puthumai Ulavan follows a farmer’s routine: crops, expenses and weather. <a href="#farm">See the farm room</a></p></div>
+      <div><h4>Let people make the risky call</h4><p>My runbook agent stops at a dangerous command and waits for a person. <a href="#runbook">Try the gate</a></p></div>
+      <div><h4>Speak the user’s language</h4><p>CampusOS takes questions in English, Tamil or a mix of both. <a href="#campusos">Ask the help desk</a></p></div>
+    </div>
+    <h3 class="over">Skills</h3>
+    <dl class="skills">
+      <div><dt>Languages</dt><dd>Java, Python, C, C++, JavaScript, TypeScript</dd></div>
+      <div><dt>Frontend</dt><dd>React, Vite, Tailwind CSS, HTML, CSS</dd></div>
+      <div><dt>Backend</dt><dd>Node.js, Express, FastAPI, REST APIs</dd></div>
+      <div><dt>Data</dt><dd>Supabase, MySQL, MongoDB</dd></div>
+      <div><dt>AI</dt><dd>Computer vision, NLP, AI APIs</dd></div>
+      <div><dt>Tools</dt><dd>Git, GitHub, VS Code, Android Studio</dd></div>
+    </dl>
     <div class="facts">
-      <div><h3>Skills</h3><dl><dt>Languages</dt><dd>Java, Python, C, C++, TypeScript</dd><dt>Frontend</dt><dd>React, Vite, Tailwind CSS, HTML, CSS</dd><dt>Backend and data</dt><dd>FastAPI, Supabase, MySQL, REST APIs</dd><dt>AI</dt><dd>Computer vision, NLP, AI APIs</dd><dt>Tools</dt><dd>Git, GitHub, VS Code</dd></dl></div>
-      <div><h3>Internships</h3><dl><dt>Full Stack Web Development</dt><dd>Accent Techno Soft, 1 month</dd><dt>Software / Web Development</dt><dd>InitZ Technologies, 1 month</dd></dl></div>
+      <div><h3>Experience</h3><dl><dt>Full Stack Web Development Intern</dt><dd>Accent Techno Soft, 1 month</dd><dt>Software Development Intern</dt><dd>InitZ Technologies, 1 month</dd><dt>Freelance</dt><dd>Client website for The One Blinds Company</dd></dl></div>
       <div><h3>Education</h3><dl><dt>B.Tech Information Technology</dt><dd>V.S.B. Engineering College. Expected graduation May 2028.</dd></dl><h3>I speak</h3><p>Tamil, English, Telugu, Malayalam</p></div>
+      <div><h3>Resume</h3><p>One page, with my skills, experience and projects.</p><p class="act"><a class="btn" href="/assets/Hariharasudhan_P_Resume.pdf" data-resume>View resume</a><a class="link" href="/assets/Hariharasudhan_P_Resume.pdf" download="Hariharasudhan_P_Resume.pdf">Download</a></p></div>
     </div>
   </section>
 </div>
@@ -100,10 +130,14 @@
   <h2>Let’s talk</h2>
   <p class="lead">I’m open to internships, collaborations and conversations about software and AI projects.</p>
   <p><a class="mail" href="mailto:pvhari41@gmail.com">pvhari41@gmail.com</a></p>
-  <p class="act"><a class="btn" href="https://www.linkedin.com/in/hariharasudhan-p-b788b5372/">LinkedIn</a><a class="link" href="https://github.com/Hari-maker-del">GitHub</a><a class="link" href="/assets/Hariharasudhan_P_Resume.pdf">Resume</a></p>
+  <p class="act"><a class="btn" href="https://www.linkedin.com/in/hariharasudhan-p-b788b5372/">LinkedIn</a><a class="link" href="https://github.com/Hari-maker-del">GitHub</a><a class="link" href="/assets/Hariharasudhan_P_Resume.pdf" data-resume>Resume</a></p>
   <p class="end"><span lang="ta">ஹரிஹரசுதன்</span></p>
 </div></section>
 </main>
+<dialog id="resume" aria-labelledby="resume-title">
+  <div class="bar"><h2 id="resume-title">Resume</h2><a class="btn" href="/assets/Hariharasudhan_P_Resume.pdf" download="Hariharasudhan_P_Resume.pdf">Download PDF</a><a class="link" href="/assets/Hariharasudhan_P_Resume.pdf" target="_blank" rel="noopener">Open PDF</a><button class="link" type="button" data-zoom aria-pressed="false">Zoom in</button><button class="link" type="button" data-close>Close</button></div>
+  <div class="sheet" tabindex="0" role="region" aria-label="Resume page" data-state="loading"><p role="status">Loading the resume</p><img width="1406" height="1988" alt="Hariharasudhan P’s one-page resume. The same text can be read in the PDF." hidden></div>
+</dialog>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>
