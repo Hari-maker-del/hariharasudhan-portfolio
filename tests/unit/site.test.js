@@ -30,6 +30,6 @@ test('the resume holds no phone number and no empty CGPA, and names its owner', 
   expect(text).toContain('pvhari41@gmail.com'); expect(text).toContain('Pashu Parichay'); expect(text).not.toMatch(/(?:\d[ -]?){10}/); expect(text).not.toMatch(/CGPA/i); expect(pdf).toContain('Hariharasudhan P - Resume');
 });
 test('the page shows no phone number', () => expect(html.replace(/<[^>]+>/g, ' ')).not.toMatch(/(?:\d[ -]?){10}/));
-test('the breed project says what is missing and what is not built', () => { expect(html).not.toContain('Screenshot to be added'); expect(html).toContain('Not built yet'); expect(html).toContain('source code is not public yet'); });
+test('the breed project marks what is not built and has no placeholders', () => { expect(html).not.toContain('Screenshot to be added'); expect(html).toContain('Not built yet'); expect(html).not.toContain('source code is not public'); });
 test('the site and the resume give the same graduation date', () => { const pdf = readFileSync('public/assets/Hariharasudhan_P_Resume.pdf', 'latin1'); expect(pdf).toContain('Expected Graduation: May 2029'); expect(html).toContain('Expected graduation May 2029'); expect(html + pdf).not.toContain('May 2028'); });
 test.each(['Java, Python, C, C++, JavaScript, TypeScript', 'Tamil, English, Telugu, Malayalam, Hindi'])('the site and the resume both list: %s', l => { expect(html).toContain(l); expect(readFileSync('public/assets/Hariharasudhan_P_Resume.pdf', 'latin1')).toContain(l); });
