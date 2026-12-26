@@ -4,10 +4,10 @@ import * as desk from './desk.js';
 
 // The help desk: a question lands on the counter, the right cabinet opens, and a ticket travels along the lit rail.
 export const CDOOR = -61.3, COUNTER = -69;
-const END = -72.6, TOP = 1.02, RAIL = 0.27, BACK = -1.85, CW = 0.9;
+const END = -72.6, TOP = 1.02, RAIL = 0.27, BACK = -1.85;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); }, lerp = (a, b, t) => a + (b - a) * t;
 
-export function campusRoom({ scene, setup, F, calm, slab, aniso }) {
+export function campusRoom({ scene, setup, F, calm, slab }) {
   const g = new T.Group(), hall = new T.Group(), cube = new T.BoxGeometry(1, 1, 1), O = new T.Object3D(); g.position.z = COUNTER; scene.add(g, hall);
   const many = (to, geo, m, list) => { const o = new T.InstancedMesh(geo, m, list.length); list.forEach(([x, y, z, sx, sy, sz, ry = 0], i) => { O.position.set(x, y, z); O.scale.set(sx, sy, sz); O.rotation.set(0, ry, 0); O.updateMatrix(); o.setMatrixAt(i, O.matrix); }); o.frustumCulled = false; to.add(o); return o; };
   const std = (color, roughness, metalness = 0, more) => new T.MeshPhysicalMaterial({ color, roughness, metalness, ...more });

@@ -2,6 +2,7 @@ import './style.css';
 import * as demo from './demo.js';
 import * as desk from './desk.js';
 import './board.js';
+import './resume.js';
 
 const root = document.documentElement, view = new URLSearchParams(location.search).get('view');
 const topOf = id => document.getElementById(id).getBoundingClientRect().top + scrollY;

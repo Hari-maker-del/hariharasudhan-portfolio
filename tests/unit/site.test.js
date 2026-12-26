@@ -25,3 +25,9 @@ test.each(questions.map((q, i) => [q.text, i]))('request "%s" passes every stage
 test('the page lists the same questions as the help desk', () => { for (const q of questions) expect(html).toContain(`>${q.text}</button>`); });
 test.each(kinds)('the %s filter shows only its own notices', k => { const l = show(k); expect(l.length).toBeGreaterThan(0); expect(l.every(n => n.kind === k)).toBe(true); for (const n of l) expect(told(k)).toContain(n.title); });
 test('the page lists every kind, and every notice has one', () => { for (const k of ['', ...kinds]) expect(html).toContain(`data-kind="${k}"`); expect(notices.every(n => kinds.includes(n.kind))).toBe(true); expect(html).toContain(told('')); });
+test('the resume holds no phone number and no empty CGPA, and names its owner', () => {
+  const pdf = readFileSync('public/assets/Hariharasudhan_P_Resume.pdf', 'latin1'), text = [...pdf.matchAll(/\((.*?)\) Tj/g)].map(m => m[1]).join(' ');
+  expect(text).toContain('pvhari41@gmail.com'); expect(text).toContain('Pashu Parichay'); expect(text).not.toMatch(/(?:\d[ -]?){10}/); expect(text).not.toMatch(/CGPA/i); expect(pdf).toContain('Hariharasudhan P - Resume');
+});
+test('the page shows no phone number', () => expect(html.replace(/<[^>]+>/g, ' ')).not.toMatch(/(?:\d[ -]?){10}/));
+test('the breed project says what is missing and what is not built', () => { expect(html).toContain('Screenshot to be added'); expect(html).toContain('Not built yet'); expect(html).toContain('source code is not public yet'); });

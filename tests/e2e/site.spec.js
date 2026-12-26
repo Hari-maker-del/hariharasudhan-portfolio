@@ -9,7 +9,7 @@ test('still page: all content, accessible, nothing broken', async ({ page }) => 
   await page.emulateMedia({ reducedMotion: 'reduce' }); await page.goto('/');
   await expect(page.locator('html')).not.toHaveClass(/on3d/); await expect(page.locator('canvas')).toHaveCount(0);
   for (const n of ['Hariharasudhan P', 'Puthumai Ulavan', 'A farm on one table', 'Runbook Following Agent', 'CampusOS', 'VSB Noticeboard', 'Cattle & Buffalo Breed Analyzer', 'About', 'Let’s talk']) await expect(page.getByRole('heading', { name: n, exact: true })).toBeVisible();
-  for (const i of await page.locator('img').all()) { await i.scrollIntoViewIfNeeded(); await expect.poll(() => i.evaluate(e => e.naturalWidth)).toBeGreaterThan(0); }
+  for (const i of await page.locator('main img').all()) { await i.scrollIntoViewIfNeeded(); await expect.poll(() => i.evaluate(e => e.naturalWidth)).toBeGreaterThan(0); }
   expect(await wide(page)).toBeLessThanOrEqual(0); expect(bad).toEqual([]);
   expect((await new Axe({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()).violations.map(v => `${v.id}: ${v.nodes[0].html}`)).toEqual([]);
 });
@@ -100,4 +100,24 @@ test('3D: contact opens on the rooftop and its links can be used', async ({ page
   await expect(page.locator('#contact h2')).toBeInViewport({ timeout: 15000 }); await expect(page.locator('#contact .copy')).toHaveCSS('opacity', '1', { timeout: 15000 });
   for (const n of ['pvhari41@gmail.com', 'LinkedIn', 'GitHub', 'Resume']) { const l = page.locator('#contact').getByRole('link', { name: n }); await expect(l).toBeInViewport({ ratio: 1 }); await l.click({ trial: true }); }
   await page.locator('header').getByRole('link', { name: 'About' }).click(); await expect(page.locator('#about h2')).toBeInViewport({ timeout: 15000 }); expect(errors).toEqual([]);
+});
+test('resume opens on the page, zooms, downloads and closes', async ({ page }) => {
+  await page.goto('/?view=2d'); const open = page.locator('header').getByRole('link', { name: 'Resume' }), box = page.getByRole('dialog', { name: 'Resume' });
+  await open.click(); await expect(box.getByRole('img')).toBeVisible(); expect(await box.getByRole('img').evaluate(i => i.naturalWidth)).toBe(1406);
+  const width = () => box.getByRole('img').evaluate(i => i.clientWidth), before = await width(); await box.getByRole('button', { name: 'Zoom in' }).click(); expect(await width()).toBeGreaterThan(before * 1.5);
+  const [file] = await Promise.all([page.waitForEvent('download'), box.getByRole('link', { name: 'Download PDF' }).click()]); expect(file.suggestedFilename()).toBe('Hariharasudhan_P_Resume.pdf');
+  const small = await box.locator('a,button').evaluateAll(a => a.filter(e => e.checkVisibility() && e.getBoundingClientRect().height < 43.5).map(e => e.outerHTML)); expect(small).toEqual([]);
+  expect((await new Axe({ page }).include('#resume').analyze()).violations.map(v => v.id)).toEqual([]); expect(await wide(page)).toBeLessThanOrEqual(0);
+  await page.keyboard.press('Escape'); await expect(box).toBeHidden(); await expect(open).toBeFocused();
+});
+test('resume preview that cannot load says so, and works on the next try', async ({ page }) => {
+  await page.route('**/resume.webp', r => r.abort()); await page.goto('/?view=2d'); const open = page.locator('header').getByRole('link', { name: 'Resume' }), box = page.getByRole('dialog', { name: 'Resume' });
+  await open.click(); await expect(box.getByRole('status')).toContainText('could not load'); await expect(box.getByRole('link', { name: 'Download PDF' })).toBeVisible(); await box.getByRole('button', { name: 'Close' }).click();
+  await page.unroute('**/resume.webp'); await open.click(); await expect(box.getByRole('img')).toBeVisible();
+});
+test('3D: resume opens over the walk, and About links lead back into rooms', async ({ page }) => {
+  test.setTimeout(100_000); const errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto('/?view=3d'); await expect(page.locator('canvas')).toBeVisible({ timeout: 20000 });
+  await page.locator('header').getByRole('link', { name: 'Resume' }).click(); const box = page.getByRole('dialog', { name: 'Resume' }); await expect(box.getByRole('img')).toBeVisible({ timeout: 15000 }); await box.getByRole('button', { name: 'Close' }).click(); await expect(box).toBeHidden();
+  await page.locator('header').getByRole('link', { name: 'About' }).click(); await expect(page.locator('#about h2')).toBeInViewport({ timeout: 15000 });
+  await page.getByRole('link', { name: 'Ask the help desk' }).click(); await expect(page.locator('#campusos h2')).toBeInViewport({ timeout: 20000 }); expect(errors).toEqual([]);
 });
