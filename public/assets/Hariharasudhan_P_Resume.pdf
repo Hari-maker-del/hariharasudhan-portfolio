@@ -53,7 +53,7 @@ endobj
 endobj
 9 0 obj
 <<
-/Author (Hariharasudhan P) /CreationDate (D:20261226034100+00'00') /Creator (scripts/resume.py) /Keywords () /ModDate (D:20261226034100+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+/Author (Hariharasudhan P) /CreationDate (D:20261226034648+00'00') /Creator (scripts/resume.py) /Keywords () /ModDate (D:20261226034648+00'00') /Producer (ReportLab PDF Library - \(opensource\)) 
   /Subject (Resume: B.Tech Information Technology student) /Title (Hariharasudhan P - Resume) /Trapped /False
 >>
 endobj
@@ -64,7 +64,7 @@ endobj
 endobj
 11 0 obj
 <<
-/Length 4825
+/Length 4830
 >>
 stream
 1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
@@ -166,7 +166,7 @@ Q
 q
 1 0 0 1 62 475.5898 cm
 q
-BT 1 0 0 1 0 5.5 Tm 16 TL /F2 10.5 Tf .082353 .090196 .109804 rg (Languages:) Tj /F1 10.5 Tf ( Java, Python, C, JavaScript, TypeScript) Tj T* ET
+BT 1 0 0 1 0 5.5 Tm 16 TL /F2 10.5 Tf .082353 .090196 .109804 rg (Languages:) Tj /F1 10.5 Tf ( Java, Python, C, C++, JavaScript, TypeScript) Tj T* ET
 Q
 Q
 q
@@ -305,7 +305,7 @@ xref
 trailer
 <<
 /ID 
-[<fe7f2ad2bc6f68d0a59a48f214aeaaeb><fe7f2ad2bc6f68d0a59a48f214aeaaeb>]
+[<c409cfd2eb8db3c9b4dcf1bbfaeaef10><c409cfd2eb8db3c9b4dcf1bbfaeaef10>]
 % ReportLab generated PDF document -- digest (opensource)
 
 /Info 9 0 R
@@ -313,5 +313,5 @@ trailer
 /Size 12
 >>
 startxref
-6459
+6464
 %%EOF
