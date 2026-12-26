@@ -18,7 +18,7 @@ LINKEDIN = 'linkedin.com/in/hariharasudhan-p-b788b5372'
 
 SECTIONS = [
     ('PROFESSIONAL SUMMARY', ['B.Tech Information Technology student with hands-on experience across full-stack web development, applied machine learning, and freelance client work. Comfortable owning a project end-to-end, from React/TypeScript frontends to Node.js and Python backends, with real production deployments. Seeking Software Development internship opportunities.']),
-    ('EDUCATION', ['<b>VSB Engineering College</b> — B.Tech, Information Technology', 'Expected Graduation: May 2028']),
+    ('EDUCATION', ['<b>VSB Engineering College</b> — B.Tech, Information Technology', 'Expected Graduation: May 2029']),
     ('TECHNICAL SKILLS', ['<b>Languages:</b> Java, Python, C, JavaScript, TypeScript', '<b>Frontend:</b> React, TypeScript, Tailwind CSS, HTML5, CSS3, Vite, Framer Motion', '<b>Backend:</b> Node.js, Express.js', '<b>Database:</b> MySQL, MongoDB, Supabase', '<b>Tools:</b> Git, GitHub, VS Code, Android Studio, GitHub Copilot']),
     ('EXPERIENCE', ['<b>Full Stack Web Development Intern</b> — Accent Techno Soft', '<b>Software Development Intern</b> — InitZ Technologies']),
     ('PROJECTS', ['<b>The One Blinds Company</b> — Client Website (Freelance)', '<b>Pashu Parichay</b> — Indian Cattle &amp; Buffalo Breed Classifier', '<b>IoT &amp; AI-Enabled Skill Training Equipment Monitoring System</b>', '<b>AI College Enquiry Chatbot</b>']),
